@@ -1,0 +1,5 @@
+"""
+ZUGFeRD URL Routing.
+"""
+
+urlpatterns = []

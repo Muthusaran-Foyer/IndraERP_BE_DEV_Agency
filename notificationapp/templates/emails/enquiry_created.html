@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>New Enquiry Created</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f8;
+            color: #333333;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+        .header {
+            background-color: #4f46e5;
+            color: #ffffff;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        .content {
+            padding: 30px;
+        }
+        .detail-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .detail-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eef2f6;
+        }
+        .detail-table td.label {
+            font-weight: bold;
+            color: #4b5563;
+            width: 30%;
+        }
+        .detail-table td.value {
+            color: #1f2937;
+        }
+        .footer {
+            background-color: #f9fafb;
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            color: #9ca3af;
+            border-top: 1px solid #f3f4f6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>New Enquiry Created</h1>
+        </div>
+        <div class="content">
+            <p>Hello,</p>
+            <p>A new Enquiry has been successfully registered in the system. Here are the details:</p>
+            
+            <table class="detail-table">
+                <tr>
+                    <td class="label">Enquiry Code</td>
+                    <td class="value"><strong>{{ enquiry_code }}</strong></td>
+                </tr>
+                <tr>
+                    <td class="label">Date</td>
+                    <td class="value">{{ enquiry_date }}</td>
+                </tr>
+                <tr>
+                    <td class="label">Created By</td>
+                    <td class="value">{{ creator_email }}</td>
+                </tr>
+                <tr>
+                    <td class="label">Sales Person</td>
+                    <td class="value">{{ sales_person }}</td>
+                </tr>
+            </table>
+
+            <p>Please log in to the portal to view complete details.</p>
+        </div>
+        <div class="footer">
+            <p>This is an automated notification from Indra ERP system. Please do not reply directly to this email.</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,2734 @@
+{
+  "info": {
+    "_postman_id": "856273fb-f8df-4022-b88d-ec3ee1677c9c",
+    "name": "HRM",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "49667411"
+  },
+  "item": [
+    {
+      "name": "Loan",
+      "item": [
+        {
+          "name": "LoanCRUD",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    // \"Partner_Id\": 1,\r\n    \"Employee_Id\": 20,\r\n\r\n    \"Transaction_Type\": \"Loan\",\r\n    \"Loan_Name\": \"Personal Loan\",\r\n    \"Application_Date\": \"2026-07-10\",\r\n    \"Sanction_Date\": \"2026-07-12\",\r\n    \"Amount\": 500000.00,\r\n\r\n    \"Interest_Type\": \"Reducing Balance\",\r\n    \"Interest_Rate\": 8.50,\r\n\r\n    \"Repayment_Type\": \"EMI\",\r\n    \"Tenure\": 36,\r\n    \"Tenure_Unit\": \"Months\",\r\n    \"EMI_Amount\": 15675.50,\r\n    \"First_EMI_Date\": \"2026-08-01\",\r\n    \"No_Of_Instalments\": 36,\r\n\r\n    \"Purpose_Description\": \"Personal loan for house renovation.\",\r\n\r\n    \"Department\": \"Information Technology\",\r\n    \"Designation\": \"Software Engineer\",\r\n    \"Location\": \"Chennai\",\r\n\r\n    \"Pay_Group\": \"Monthly Payroll\",\r\n    // \"GL_Account_Id\": 1,\r\n    \"GL_Account_Name\": \"Employee Loan Account\",\r\n\r\n    // \"Cost_Center_Id\": 1,\r\n    \"Cost_Center_Name\": \"IT Department\",\r\n\r\n    \"Deduction_From\": \"Salary\",\r\n    \"Is_Taxable\": false,\r\n\r\n    \"Attachments\": [],\r\n\r\n    \"Status\": \"Approved\",\r\n    \"Approved_Flag\": true,\r\n    \"Outstanding_Amount\": 500000.00,\r\n    \"Repaid_Amount\": 0.00,\r\n    \"Created_By\": 1,\r\n    \"Updated_By\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/LoanCRUD/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "LoanCRUD",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Loanlist",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/Loanlist/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "Loanlist",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Loanlistwithoutpagination",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/Loanlistwithoutpagination/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "Loanlistwithoutpagination",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "LoanFilter",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Status\":\"a\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/LoanFilter/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "LoanFilter",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "LoanSearch",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/LoanSearch/?search=medi",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "LoanSearch",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "medi",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Advance",
+      "item": [
+        {
+          "name": "AdvanceCRUD",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    // \"Partner_Id\": 1,\r\n    \"Employee_Id\": 20,\r\n\r\n    \"Department\": \"Finance\",\r\n    \"Designation\": \"Accountant\",\r\n    \"Location\": \"Chennai\",\r\n\r\n    \"Transaction_Type\": \"Advance\",\r\n    \"Advance_Type\": \"Medical Advance\",\r\n    \"Advance_Name\": \"Medical Emergency Advance\",\r\n\r\n    \"Application_Date\": \"2026-07-13\",\r\n    \"Sanction_Date\": \"2026-07-15\",\r\n\r\n    \"Amount\": 50000.00,\r\n\r\n    \"Interest_Type\": \"Interest Free\",\r\n    \"Interest_Rate\": 0.00,\r\n\r\n    \"Repayment_Type\": \"EMI (Monthly)\",\r\n    \"Tenure\": 12,\r\n    \"Tenure_Unit\": \"Months\",\r\n    \"EMI_Amount\": 4166.67,\r\n    \"First_EMI_Date\": \"2026-08-01\",\r\n    \"No_Of_Instalments\": 12,\r\n\r\n    \"Purpose_Description\": \"Advance requested for medical treatment.\",\r\n\r\n    \"Pay_Group\": \"Monthly Payroll\",\r\n\r\n    // \"GL_Account_Id\": 3,\r\n    \"GL_Account_Name\": \"Employee Advances\",\r\n\r\n    // \"Cost_Center_Id\": 2,\r\n    \"Cost_Center_Name\": \"Corporate Office\",\r\n\r\n    \"Deduction_From\": \"Salary\",\r\n    \"Is_Taxable\": \"No\",\r\n\r\n    \"Status\": \"Submitted\",\r\n    \"Approved_Flag\": false,\r\n\r\n    \"Outstanding_Amount\": 50000.00,\r\n    \"Repaid_Amount\": 0.00,\r\n\r\n    \"Created_By\": 1,\r\n    \"Updated_By\": 1,\r\n\r\n    \"Attachments\": []\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/AdvanceCRUD/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "AdvanceCRUD",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Advancelist",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/Advancelist/?Status=submitted",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "Advancelist",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "Status",
+                  "value": "submitted",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AdvanceFilter",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    \"From_Date\": \"2025-04-01\",\r\n    \"To_Date\": \"2027-05-31\",\r\n    \"Advance_Type\": \"Medical Advance\",\r\n    // \"Status\": \"Approved\",\r\n    \"Employee_Id\": 20,\r\n    \"page\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/AdvanceFilter/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "AdvanceFilter",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AdvanceSearch",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    \"From_Date\": \"2025-04-01\",\r\n    \"To_Date\": \"2027-05-31\",\r\n    \"Advance_Type\": \"Medical Advance\",\r\n    // \"Status\": \"Approved\",\r\n    \"Employee_Id\": 20,\r\n    \"page\": 1\r\n}"
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/AdvanceSearch/?search=submitted",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "AdvanceSearch",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "submitted",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Advancelistwithoutpagination",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    \"From_Date\": \"2025-04-01\",\r\n    \"To_Date\": \"2027-05-31\",\r\n    \"Advance_Type\": \"Medical Advance\",\r\n    // \"Status\": \"Approved\",\r\n    \"Employee_Id\": 20,\r\n    \"page\": 1\r\n}"
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/Advancelistwithoutpagination/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "Advancelistwithoutpagination",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "submitted",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AdvanceKPIsummary",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/AdvanceKPIsummary/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "AdvanceKPIsummary",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "submitted",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "AttendanceFreeze",
+      "item": [
+        {
+          "name": "AttendanceFreezeCRUD",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    \"Month\": 7,\r\n    \"Year\": 2026,\r\n    \"Period_From\": \"2026-07-01\",\r\n    \"Period_To\": \"2026-07-31\",\r\n    \"Department\": \"Human Resources\",\r\n    \"Location\": \"Chennai\",\r\n    \"Total_Employees\": 250,\r\n    \"Pending_Changes\": 8,\r\n    \"Status\": \"Not Frozen\",\r\n    \"Remarks\": \"Attendance verification is in progress.\",\r\n    \"Is_Active\": true,\r\n    \"Created_By\": 1,\r\n    \"Updated_By\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/AttendanceFreezeCRUD/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "AttendanceFreezeCRUD",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AttendanceFreezeList",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/AttendanceFreezeList/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "AttendanceFreezeList",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AttendanceFreezepagination",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/AttendanceFreezepagination/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "AttendanceFreezepagination",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AttendanceFreezeSearch",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/AttendanceFreezeSearch/?search=Human Resources",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "AttendanceFreezeSearch",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Human Resources",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AttendanceFreezeCheckStatus",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    \"period\": [\r\n        \"2026-07-01\",\r\n        \"2026-07-14\"\r\n    ],\r\n    \"Department\": \"Project management Resources\",\r\n    \"Location\": \"Chennai\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/AttendanceFreezeCheckStatus/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "AttendanceFreezeCheckStatus",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AttendanceFreezeKPI",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    \"period\": [\r\n        \"2026-07-01\",\r\n        \"2026-07-14\"\r\n    ]\r\n    // \"Department\": \"Project management Resources\",\r\n    // \"Location\": \"Chennai\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/AttendanceFreezeKPI/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "AttendanceFreezeKPI",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AttendanceFreezeNow",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    \"period\": [\r\n        \"2026-07-01\",\r\n        \"2026-07-31\"\r\n    ]\r\n    // \"Department\": \"Project management Resources\",\r\n    // \"Location\": \"Chennai\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/AttendanceFreezeNow/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "AttendanceFreezeNow",
+                ""
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "KPI",
+      "item": [
+        {
+          "name": "TimeSheetKPICard",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n\"company_id\":1,\r\n        // \"created_by\":68,\r\n        \"period\":[\"2026-07-01\",\"2026-07-14\"]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/foyer/Felix/TimeSheetKPICard/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "foyer",
+                "Felix",
+                "TimeSheetKPICard",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AttendancefromdeviceKPI",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n        \"company_id\": 1,\r\n        \"employee_id\": 68,\r\n        \"checkin_origin\": \"Ess\",\r\n        \"period\": [\"2026-01-01\", \"2026-07-10\"]\r\n    }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/foyer/Felix/AttendancefromdeviceKPI/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "foyer",
+                "Felix",
+                "AttendancefromdeviceKPI",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "EmpcheckinAttendance",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/foyer/Felix/EmpcheckinAttendance/?Company_Id=1&Date=2026-07-14",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "foyer",
+                "Felix",
+                "EmpcheckinAttendance",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "Company_Id",
+                  "value": "1"
+                },
+                {
+                  "key": "Date",
+                  "value": "2026-07-14"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AttendancefromdeviceFilter",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    \"Device\": \"Device\",\r\n    \"Work_Location\": \"Chennai\",\r\n    \"Date\": \"2026-07-14\",\r\n    \"Shift\": \"General\",\r\n    \"Punch_Type\": \"CheckIn\",\r\n    \"page\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/AttendancefromdeviceFilter/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "AttendancefromdeviceFilter",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "Company_Id",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "Date",
+                  "value": "2026-07-13",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TimeSheetDashboard",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    \"Created_By\": 68,\r\n    \"period\": [\r\n        \"2026-07-01\",\r\n        \"2026-07-31\"\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/TimeSheetDashboard/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "TimeSheetDashboard",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TimeSheetlistFilter",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    \"Month\": \"July\",\r\n    \"Year\": 2026,\r\n    // \"Employee_Id\": 20,\r\n    // \"Department\": \"Software Development\",\r\n    \"Status\": \"Submitted\",\r\n    \"period\": [\r\n        \"2026-07-01\",\r\n        \"2026-07-31\"\r\n    ],\r\n    \"page\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/foyer/Felix/TimeSheetlistFilter/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "foyer",
+                "Felix",
+                "TimeSheetlistFilter",
+                ""
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "AttendanceThreshold",
+      "item": [
+        {
+          "name": "AttendanceThresholdRuleCRUD",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    // \"Partner_Id\": 1,\r\n    \"Rule_Name\": \"Late Check-in Alert\",\r\n    \"Description\": \"Notify manager when an employee is late more than 3 times in a month.\",\r\n    \"Applicable_To\": \"Selected Departments\",\r\n    \"Employee_Id\":[1,29],\r\n    \"Mapped_Shifts\": [\r\n        \"Morning Shift\",\r\n        \"General Shift\"\r\n    ],\r\n    \"Condition_Metric\": \"Late Check-in\",\r\n    \"Condition_Operator\": \"Greater Than (>)\",\r\n    \"Threshold_Value\": 3,\r\n    \"Action_Target\": \"Alert Manager\",\r\n    \"Action_Channel\": \"Email + SMS\",\r\n    \"Priority\": \"High\",\r\n    \"Is_Active\": true,\r\n    \"Additional_settings\": {\r\n        \"Repeat_Notification\": true,\r\n        \"Repeat_Interval\": \"Daily\",\r\n        \"Escalation_After\": 2,\r\n        \"Escalation_Target\": \"HR Manager\"\r\n    },\r\n    \"Created_By\": 1,\r\n    \"Updated_By\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/AttendanceThresholdRuleCRUD/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "AttendanceThresholdRuleCRUD",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "Company_Id",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "Date",
+                  "value": "2026-07-13",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AttendanceThresholdRuleList",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/AttendanceThresholdRuleList/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "AttendanceThresholdRuleList",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "Company_Id",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "Date",
+                  "value": "2026-07-13",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AttendanceThresholdRulepagination",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/AttendanceThresholdRulepagination/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "AttendanceThresholdRulepagination",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "Company_Id",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "Date",
+                  "value": "2026-07-13",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AttThresholdKPI",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n\"company_id\":1,\r\n        // \"created_by\":68,\r\n        \"period\":[\"2026-07-01\",\"2026-07-16\"]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/AttThresholdKPI/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "AttThresholdKPI",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "Company_Id",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "Date",
+                  "value": "2026-07-13",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "leavemanagement",
+      "item": [
+        {
+          "name": "LeaveCancellationDashboard",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n        \"company_id\":1,\r\n        // \"created_by\":68,\r\n        \"period\":[\"2025-06-01\",\"2025-06-30\"]\r\n    }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/foyer/Felix/LeaveCancellationDashboard/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "foyer",
+                "Felix",
+                "LeaveCancellationDashboard",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "LeaveCancellationFilter",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    // \"Employee_Id\": 26,\r\n    // \"Department\": \"HR\",\r\n    // \"Location\": \"Chennai\",\r\n    // \"Leave_Type\": \"Casual Leave\",\r\n    // \"Status\": \"Approved\",\r\n    \"From_Date\": \"2025-07-01\",\r\n    \"To_Date\": \"2026-07-14\",\r\n    \"page\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/foyer/Felix/LeaveCancellationFilter/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "foyer",
+                "Felix",
+                "LeaveCancellationFilter",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "LeaveBalanceDashboard",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n        \"company_id\":1,\r\n        // \"created_by\":68,\r\n        \"period\":[\"2026-05-01\",\"2026-06-30\"]\r\n    }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/foyer/Felix/LeaveBalanceDashboard/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "foyer",
+                "Felix",
+                "LeaveBalanceDashboard",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "LeaveBalanceFilter",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n        \"company_id\":1,\r\n        // \"created_by\":68,\r\n        \"period\":[\"2025-06-01\",\"2025-06-30\"]\r\n    }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/LeaveBalanceFilter/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "LeaveBalanceFilter",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Openingbalancelist",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "https://backend.felixhr.com/foyer/Felix/Openingbalancelist/?Is_Deleted=False",
+              "protocol": "https",
+              "host": [
+                "backend",
+                "felixhr",
+                "com"
+              ],
+              "path": [
+                "foyer",
+                "Felix",
+                "Openingbalancelist",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "Is_Deleted",
+                  "value": "False",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "CEODashboardKPI",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"period\": [\"2024-01-01\",\"2026-07-14\"],\r\n  \"company_id\": 1\r\n//   \"created_by\": 1\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/foyer/Felix/CEODashboardKPI/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "foyer",
+                "Felix",
+                "CEODashboardKPI",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "Company_Id",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "Date",
+                  "value": "2026-07-13",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "HRDashboardOverviewAPI",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"period\": [\"2026-01-01\",\"2026-07-14\"],\r\n  \"company_id\": 1\r\n//   \"created_by\": 1\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/HRDashboardOverviewAPI/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "HRDashboardOverviewAPI",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "Company_Id",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "Date",
+                  "value": "2026-07-13",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Training",
+      "item": [
+        {
+          "name": "EmployeeTrainingFilter",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    \"Delivery_Type\": \"Online\",\r\n    \"Status\": \"Active\",\r\n    \"page\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/EmployeeTrainingFilter/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "EmployeeTrainingFilter",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "Company_Id",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "Date",
+                  "value": "2026-07-13",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "EmployeeTrainingSearch",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    \"Delivery_Type\": \"Online\",\r\n    \"Status\": \"Active\",\r\n    \"page\": 1\r\n}"
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/EmployeeTrainingSearch/?search=Active",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "EmployeeTrainingSearch",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "Company_Id",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "Date",
+                  "value": "2026-07-13",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "Active"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "EmployeeTrainingList",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    \"Delivery_Type\": \"Online\",\r\n    \"Status\": \"Active\",\r\n    \"page\": 1\r\n}"
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/EmployeeTrainingList/?Company_Id=1",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "EmployeeTrainingList",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "Company_Id",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "Date",
+                  "value": "2026-07-13",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "Active",
+                  "disabled": true
+                },
+                {
+                  "key": "Company_Id",
+                  "value": "1",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "EmployeeTrainingNeedCRUD",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "accept",
+                "value": "*/*",
+                "disabled": true
+              },
+              {
+                "key": "accept-language",
+                "value": "en-US,en;q=0.9",
+                "disabled": true
+              },
+              {
+                "key": "authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzg0MjE4NTY4LCJpYXQiOjE3ODQxODI1NjgsImp0aSI6Ijg2NGNlYWZhNDY3ODRkYWRhZDhiMGRiMWM5ZmVkYTIzIiwidXNlcl9pZCI6NzJ9.lho9AFvyhtq-VRLYUU2wFGOjRiPVMImeSf6-a9TZJ9k",
+                "disabled": true
+              },
+              {
+                "key": "content-type",
+                "value": "application/json",
+                "disabled": true
+              },
+              {
+                "key": "db",
+                "value": "education",
+                "disabled": true
+              },
+              {
+                "key": "origin",
+                "value": "http://education.localhost:3003",
+                "disabled": true
+              },
+              {
+                "key": "priority",
+                "value": "u=1, i",
+                "disabled": true
+              },
+              {
+                "key": "referer",
+                "value": "http://education.localhost:3003/",
+                "disabled": true
+              },
+              {
+                "key": "sec-ch-ua",
+                "value": "\"Not;A=Brand\";v=\"8\", \"Chromium\";v=\"150\", \"Google Chrome\";v=\"150\"",
+                "disabled": true
+              },
+              {
+                "key": "sec-ch-ua-mobile",
+                "value": "?0",
+                "disabled": true
+              },
+              {
+                "key": "sec-ch-ua-platform",
+                "value": "\"Windows\"",
+                "disabled": true
+              },
+              {
+                "key": "sec-fetch-dest",
+                "value": "empty",
+                "disabled": true
+              },
+              {
+                "key": "sec-fetch-mode",
+                "value": "cors",
+                "disabled": true
+              },
+              {
+                "key": "sec-fetch-site",
+                "value": "cross-site",
+                "disabled": true
+              },
+              {
+                "key": "user-agent",
+                "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    \"Employee\": 5,\r\n    \"Employee_Name\": \"kavitha\",\r\n    // \"Required_Skill\": 5,\r\n    \"Current_Skill\": \"Intermediate Python\",\r\n    \"Required_SkillName\": \"Advanced Python\",\r\n    \"Gap_Level\": \"High\",\r\n    \"Recommended_Training\": 6,\r\n    \"Priority\": \"High\",\r\n    \"Notes\": \"Employee requires advanced Python training for backend development.\",\r\n    \"Created_By\": 1,\r\n    \"Updated_By\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/EmployeeTrainingNeedCRUD/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "EmployeeTrainingNeedCRUD",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "Company_Id",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "EmployeeTrainingNeedList",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "accept",
+                "value": "*/*",
+                "disabled": true
+              },
+              {
+                "key": "accept-language",
+                "value": "en-US,en;q=0.9",
+                "disabled": true
+              },
+              {
+                "key": "authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzg0MjE4NTY4LCJpYXQiOjE3ODQxODI1NjgsImp0aSI6Ijg2NGNlYWZhNDY3ODRkYWRhZDhiMGRiMWM5ZmVkYTIzIiwidXNlcl9pZCI6NzJ9.lho9AFvyhtq-VRLYUU2wFGOjRiPVMImeSf6-a9TZJ9k",
+                "disabled": true
+              },
+              {
+                "key": "content-type",
+                "value": "application/json",
+                "disabled": true
+              },
+              {
+                "key": "db",
+                "value": "education",
+                "disabled": true
+              },
+              {
+                "key": "origin",
+                "value": "http://education.localhost:3003",
+                "disabled": true
+              },
+              {
+                "key": "priority",
+                "value": "u=1, i",
+                "disabled": true
+              },
+              {
+                "key": "referer",
+                "value": "http://education.localhost:3003/",
+                "disabled": true
+              },
+              {
+                "key": "sec-ch-ua",
+                "value": "\"Not;A=Brand\";v=\"8\", \"Chromium\";v=\"150\", \"Google Chrome\";v=\"150\"",
+                "disabled": true
+              },
+              {
+                "key": "sec-ch-ua-mobile",
+                "value": "?0",
+                "disabled": true
+              },
+              {
+                "key": "sec-ch-ua-platform",
+                "value": "\"Windows\"",
+                "disabled": true
+              },
+              {
+                "key": "sec-fetch-dest",
+                "value": "empty",
+                "disabled": true
+              },
+              {
+                "key": "sec-fetch-mode",
+                "value": "cors",
+                "disabled": true
+              },
+              {
+                "key": "sec-fetch-site",
+                "value": "cross-site",
+                "disabled": true
+              },
+              {
+                "key": "user-agent",
+                "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/EmployeeTrainingNeedList/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "EmployeeTrainingNeedList",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "Company_Id",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "EmployeeTrainingNeedwithoutpagination",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "accept",
+                "value": "*/*",
+                "disabled": true
+              },
+              {
+                "key": "accept-language",
+                "value": "en-US,en;q=0.9",
+                "disabled": true
+              },
+              {
+                "key": "authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzg0MjE4NTY4LCJpYXQiOjE3ODQxODI1NjgsImp0aSI6Ijg2NGNlYWZhNDY3ODRkYWRhZDhiMGRiMWM5ZmVkYTIzIiwidXNlcl9pZCI6NzJ9.lho9AFvyhtq-VRLYUU2wFGOjRiPVMImeSf6-a9TZJ9k",
+                "disabled": true
+              },
+              {
+                "key": "content-type",
+                "value": "application/json",
+                "disabled": true
+              },
+              {
+                "key": "db",
+                "value": "education",
+                "disabled": true
+              },
+              {
+                "key": "origin",
+                "value": "http://education.localhost:3003",
+                "disabled": true
+              },
+              {
+                "key": "priority",
+                "value": "u=1, i",
+                "disabled": true
+              },
+              {
+                "key": "referer",
+                "value": "http://education.localhost:3003/",
+                "disabled": true
+              },
+              {
+                "key": "sec-ch-ua",
+                "value": "\"Not;A=Brand\";v=\"8\", \"Chromium\";v=\"150\", \"Google Chrome\";v=\"150\"",
+                "disabled": true
+              },
+              {
+                "key": "sec-ch-ua-mobile",
+                "value": "?0",
+                "disabled": true
+              },
+              {
+                "key": "sec-ch-ua-platform",
+                "value": "\"Windows\"",
+                "disabled": true
+              },
+              {
+                "key": "sec-fetch-dest",
+                "value": "empty",
+                "disabled": true
+              },
+              {
+                "key": "sec-fetch-mode",
+                "value": "cors",
+                "disabled": true
+              },
+              {
+                "key": "sec-fetch-site",
+                "value": "cross-site",
+                "disabled": true
+              },
+              {
+                "key": "user-agent",
+                "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/EmployeeTrainingNeedwithoutpagination/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "EmployeeTrainingNeedwithoutpagination",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "Company_Id",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "EmployeeTrainingNeedFilter",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    \"Department_Id\": 2,\r\n    \"Employee\": 15,\r\n    \"Priority\": \"High\",\r\n    \"Gap_Level\": \"High\",\r\n    \"page\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/EmployeeTrainingNeedFilter/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "EmployeeTrainingNeedFilter",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "EmployeeTrainingNeedSearch",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    \"Department_Id\": 2,\r\n    \"Employee\": 15,\r\n    \"Priority\": \"High\",\r\n    \"Gap_Level\": \"High\",\r\n    \"page\": 1\r\n}"
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/EmployeeTrainingNeedSearch/?search=High",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "EmployeeTrainingNeedSearch",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "High",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TrainingRequestCRUD",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    \"Request_No\": \"TR-2026-001\",\r\n    \"Employee\": 1,\r\n    \"Department\": 30,\r\n    \"Training\": 5,\r\n    \"Reason\": \"Need advanced Python and Django skills for the new HRMS project.\",\r\n    \"Expected_Benefit\": \"Improve backend development efficiency and code quality.\",\r\n    \"Preferred_Date\": \"2026-07-25\",\r\n    \"Estimated_Cost\": 15000.00,\r\n    \"Status\": \"Pending\",\r\n    \"Created_By\": 1,\r\n    \"Updated_By\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/TrainingRequestCRUD/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "TrainingRequestCRUD",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "High",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TrainingRequestList",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/TrainingRequestList/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "TrainingRequestList",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "High",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TrainingRequestwithoutpagination",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/TrainingRequestwithoutpagination/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "TrainingRequestwithoutpagination",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "High",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TrainingRequestFilter",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    \"Department\": 30,\r\n    \"Status\": \"Pending\",\r\n    \"From_Date\": \"2026-07-01\",\r\n    \"To_Date\": \"2026-07-31\",\r\n    \"page\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/TrainingRequestFilter/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "TrainingRequestFilter",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "High",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TrainingRequestSearch",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/TrainingRequestSearch/?search=Pending",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "TrainingRequestSearch",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Pending"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TrainingScheduleSearch",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/TrainingScheduleSearch/?search=High",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "TrainingScheduleSearch",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "High"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TrainingScheduleFilter",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    \"Training_Name\": \"Python\",\r\n    \"Schedule_Name\": \"Python Basics Batch\",\r\n    \"Training_Location\": \"Chennai\",\r\n    \"Batch\": \"Batch A\",\r\n    \"Status\": \"Scheduled\",\r\n    \"Trainer_Name\": \"John\",\r\n    \"Start_Date\": \"2026-07-01\",\r\n    \"End_Date\": \"2026-07-31\",\r\n    \"Created_Date\": [\r\n        \"2026-07-01\",\r\n        \"2026-07-31\"\r\n    ],\r\n    \"page\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/TrainingScheduleFilter/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "TrainingScheduleFilter",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "High",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "VenueMasterCRUD",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    \"Partner_Id\": 1,\r\n    \"Venue_Name\": \"Conference Hall A\",\r\n    \"Capacity\": 100,\r\n    \"Building\": \"Head Office\",\r\n    \"Floor\": \"2nd Floor\",\r\n    \"Projector\": true,\r\n    \"Internet\": true,\r\n    \"Whiteboard\": true,\r\n    \"Parking\": true,\r\n    \"Additional_Notes\": \"Suitable for training sessions and meetings.\",\r\n    \"Status\": \"Active\",\r\n    \"Is_Active\": true,\r\n    \"Created_By\": 1,\r\n    \"Updated_By\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/VenueMasterCRUD/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "VenueMasterCRUD",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "High",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "VenueMasterList",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/VenueMasterList/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "VenueMasterList",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "High",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "VenueMasterwithoutpagination",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/VenueMasterwithoutpagination/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "VenueMasterwithoutpagination",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "High",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "VenueMasterFilter",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Building\":\"\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/VenueMasterFilter/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "VenueMasterFilter",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "High",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "VenueMasterSearch",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/VenueMasterSearch/?search=Conference",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "VenueMasterSearch",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Conference",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "EmployeeNominationCRUD",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    // \"Partner_Id\": 1,\r\n    \"Employee\": 5,\r\n    \"Training\": 2,\r\n    \"Batch\": 3,\r\n    \"Nomination_Date\": \"2026-07-16\",\r\n    \"Priority\": \"High\",\r\n\r\n    \"Trainer_Type\": \"External\",\r\n    \"Trainer_Name\": \"John Smith\",\r\n    \"Trainer\": 1,\r\n    \"Internal_Trainer\": null,\r\n    \"Organization\": \"ABC Training Institute\",\r\n    \"Expertise\": [\r\n        \"Python\",\r\n        \"Django\",\r\n        \"REST API\"\r\n    ],\r\n    \"Experience\": 10,\r\n    \"Contact_Email\": \"john.smith@example.com\",\r\n    \"Contact_Phone\": \"9876543210\",\r\n    \"Certifications\": [\r\n        \"AWS Certified Developer\",\r\n        \"Microsoft Certified Trainer\"\r\n    ],\r\n    \"Fees\": 25000.00,\r\n    \"Availability\": {\r\n        \"From_Date\": \"2026-07-20\",\r\n        \"To_Date\": \"2026-07-25\",\r\n        \"Time\": \"10:00 AM - 05:00 PM\"\r\n    },\r\n    \"Rating\": 4.8,\r\n\r\n    \"Remarks\": \"Priority nomination for technical upskilling.\",\r\n    \"Status\": \"Pending\",\r\n    \"Is_Active\": true,\r\n\r\n    \"Created_By\": 1,\r\n    \"Updated_By\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/EmployeeNominationCRUD/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "EmployeeNominationCRUD",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Conference",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "EmployeeNominationList",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/EmployeeNominationList/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "EmployeeNominationList",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Conference",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "EmployeeNominationwithoutpagination",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/EmployeeNominationwithoutpagination/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "EmployeeNominationwithoutpagination",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Conference",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "EmployeeNominationFilter",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Department\":\"\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/EmployeeNominationFilter/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "EmployeeNominationFilter",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Conference",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "EmployeeNominationSearch",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Department\":\"\"\r\n}"
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/EmployeeNominationSearch/?search=Conference",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "EmployeeNominationSearch",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Conference"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TrainingAssessmentCRUD",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"Company_Id\": 1,\r\n    \"Assessment_Title\": \"Python Fundamentals Assessment\",\r\n    \"Training\": 2,\r\n    \"Batch\": 1,\r\n    \"Assessment_Date\": \"2025-06-20\",\r\n    \"Description\": \"Assessment conducted after completion of Python Fundamentals training.\",\r\n    \"Assessment_Type\": \"MCQ\",\r\n    \"Total_Marks\": 100,\r\n    \"Pass_Marks\": 40,\r\n    \"Obtained_Marks\": 85,\r\n    \"Result\": \"Pass\",\r\n    \"Remarks\": \"Excellent performance.\",\r\n    \"Created_By\": 1,\r\n    \"Updated_By\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/TrainingAssessmentCRUD/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "TrainingAssessmentCRUD",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Conference",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TrainingAssessmentList",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/TrainingAssessmentList/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "TrainingAssessmentList",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Conference",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TrainingAssessmentwithoutpagination",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/TrainingAssessmentwithoutpagination/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "TrainingAssessmentwithoutpagination",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Conference",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TrainingAssessmentKPICard",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"period\":[\"2026-01-01\",\"2026-07-17\"]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:8000/demo/Felix/TrainingAssessmentKPICard/",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "demo",
+                "Felix",
+                "TrainingAssessmentKPICard",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Conference",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

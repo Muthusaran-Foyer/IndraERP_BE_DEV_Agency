@@ -1,0 +1,147 @@
+ERP SYSTEM
+│
+├── Admin Module
+│   ├── User Management
+│   ├── Role Management
+│   ├── Permission Management
+│   ├── Audit Logs
+│   ├── System Monitoring
+│   └── Access Control
+│
+├── Config Module
+│   ├── System Setup
+│   │   ├── Company Setup
+│   │   ├── Financial Year
+│   │   ├── Currency Setup
+│   │   ├── Tax Setup
+│   │   └── General Settings
+│   │
+│   ├── Document Setup
+│   │   ├── Document Numbering
+│   │   ├── Auto Series
+│   │   └── Approval Setup
+│   │
+│   ├── Roles & Privileges
+│   │   ├── Role Master
+│   │   ├── Permission Master
+│   │   └── Menu Access
+│   │
+│   ├── User Master
+│   │   ├── User Creation
+│   │   ├── User Assignment
+│   │   └── User Access Control
+│   │
+│   └── Print Template
+│       ├── Invoice Template
+│       ├── PO Template
+│       ├── Offer Template
+│       └── Shipment Template
+│
+├── Dashboard Module
+│   ├── Sales Dashboard
+│   ├── Purchase Dashboard
+│   ├── Inventory Dashboard
+│   ├── Customer Dashboard
+│   └── Supplier Dashboard
+│
+├── Agency Module
+│   ├── Sales Organization
+│   ├── Sales Target
+│   ├── Company Master
+│   ├── Product Master
+│   ├── Payment Terms
+│   ├── Store Master
+│   └── Product Catalog
+│
+├── Trading Module
+│   ├── Enquiry
+│   ├── Customer Offer
+│   ├── Customer Order
+│   ├── Supplier Offer
+│   ├── Schedule
+│   ├── Shipment Details
+│   └── Debit Note Details
+│
+├── Store Module
+│   ├── Enquiry
+│   ├── Customer Offer
+│   ├── Customer Order
+│   ├── Supplier Offer
+│   ├── Supplier Price List
+│   ├── Supplier PO
+│   ├── Schedule
+│   ├── Shipment Details
+│   ├── Packing List
+│   └── One-One Invoice
+│
+├── Customer Module
+│   ├── Enquiry
+│   ├── Customer Offer
+│   ├── Supplier Offer
+│   ├── Supplier Price List
+│   ├── Order
+│   ├── PO
+│   ├── Schedule
+│   ├── YEP
+│   ├── Store Credit Note
+│   ├── Supplier Schedule
+│   ├── Shipment
+│   ├── Packing List
+│   ├── GI
+│   ├── Transfer
+│   └── One-Many Invoice
+│
+├── Supplier Module
+│   ├── Supplier Master
+│   ├── Supplier Offer
+│   ├── Supplier Price List
+│   ├── Purchase Order
+│   ├── Supplier Schedule
+│   ├── Shipment Tracking
+│   ├── Supplier Invoice
+│   └── Supplier Performance
+│
+├── Mail Module
+│   ├── Mail Templates
+│   ├── Send Mail
+│   ├── Inbox
+│   ├── Sent Items
+│   └── Notification Mail
+│
+├── Assignments Module
+│   ├── Task Assignment
+│   ├── Follow-up Assignment
+│   ├── Order Assignment
+│   └── Schedule Assignment
+│
+├── Task Status Module
+│   ├── Open Tasks
+│   ├── Pending Tasks
+│   ├── Completed Tasks
+│   └── Escalated Tasks
+│
+├── Calendar Module
+│   ├── Meetings
+│   ├── Follow-ups
+│   ├── Shipment Schedule
+│   ├── Customer Visits
+│   └── Supplier Visits
+│
+├── Reports Module
+│   ├── Booking Details
+│   ├── All Schedule Details
+│   ├── Pending Schedule Details
+│   ├── Shipment Details
+│   ├── Pending Shipment Details
+│   ├── Commission Receipt Details
+│   ├── Pending Commission Details
+│   ├── Supplier PO Status
+│   ├── Stock Summary
+│   └── Check Stock Quantity
+│
+└── Article Reports Module
+    ├── Product-wise Reports
+    ├── Inventory Reports
+    ├── Article Movement Reports
+    ├── Stock Aging Reports
+    └── Article Transaction Reports

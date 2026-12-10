@@ -1,0 +1,171 @@
+
+#--- Modefied API - In user ---
+
+# Endpoint : ProjectCompletionActualPrediction
+
+#-----------
+# Project Completion Actual Prediction API is used to calculate overall project progress, risk level, 
+# and predict the project end date based on milestone and deliverable completion status – Modified by Santhosh P – 02/03/2026
+
+class ProjectCompletionActualPrediction(APIView):
+
+    def post(self, request, *args, **kwargs):
+        try:
+            project_id = request.data.get("Project_Id")
+
+            if not project_id:
+                return Response(
+                    {"error": "Project_Id is required"},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            #  Simple Project Fetch
+            project = Project.objects.get(id=project_id, Is_Deleted=False)
+
+            milestones = Milestone.objects.filter(
+                Project_Id=project,
+                Is_Deleted=False
+            )
+
+            milestone_summary = []
+            total_deliverables = 0
+            completed_deliverables = 0
+            pending_deliverables = 0
+            latest_planned_end = None
+
+            for milestone in milestones:
+
+                deliverables = Deliverable.objects.filter(
+                    Milestone_Id=milestone,
+                    Is_Deleted=False
+                )
+
+                total = deliverables.count()
+                completed = deliverables.filter(Status="Completed").count()
+                pending = total - completed
+
+                total_deliverables += total
+                completed_deliverables += completed
+                pending_deliverables += pending
+
+                completed_in_period = deliverables.filter(
+                    Status="Completed"
+                ).values_list("Deliverable_Name", flat=True)
+
+                if milestone.End_Date:
+                    if not latest_planned_end or milestone.End_Date > latest_planned_end:
+                        latest_planned_end = milestone.End_Date
+
+                milestone_summary.append({
+                    "Milestone_Name": milestone.Milestone_Name,
+                    "Planned_End_Date": milestone.End_Date,
+                    "Total_Deliverables": total,
+                    "Completed_Deliverables": completed,
+                    "Pending_Deliverables": pending,
+                    "Completed_In_Period": list(completed_in_period)
+                })
+
+            #  Progress %
+            progress_percent = round(
+                (completed_deliverables / max(total_deliverables, 1)) * 100, 2
+            )
+
+            if progress_percent < 40:
+                buffer_days = 10
+            elif progress_percent < 70:
+                buffer_days = 5
+            else:
+                buffer_days = 2
+
+            predicted_end_date = (
+                latest_planned_end + timedelta(days=buffer_days)
+                if latest_planned_end else None
+            )
+
+            start_date = project.project_estimation_start_date.date()
+            planned_end_date = project.project_estimation_end_date.date()
+
+            predicted_date = (
+                predicted_end_date.date()
+                if predicted_end_date else None
+            )
+
+            total_project_days = (planned_end_date - start_date).days
+
+            predicted_project_days = (
+                (predicted_date - start_date).days
+                if predicted_date else None
+            )
+
+            difference_days = (
+                predicted_project_days - total_project_days
+                if predicted_project_days is not None else None
+            )
+
+            # Risk Level
+            if progress_percent >= 75:
+                risk = "Low"
+            elif progress_percent >= 40:
+                risk = "Medium"
+            else:
+                risk = "High"
+
+            #  AI Suggestion
+            client = AzureOpenAI(
+                api_key="e1322160ea304ffaaf45ce6800c6ef5c",
+                api_version="2024-02-15-preview",
+                azure_endpoint="https://deal-demo.openai.azure.com/"
+            )
+
+            prompt = f"""
+Project Name: {project.project_name}
+Progress Percentage: {progress_percent}%
+Pending Deliverables: {pending_deliverables}
+Risk Level: {risk}
+
+Milestone Summary:
+{milestone_summary}
+
+Give overall project suggestion.
+Keep it short and actionable.
+"""
+
+            ai_response = client.chat.completions.create(
+                model="gpt-4o",
+                messages=[
+                    {"role": "system", "content": "You are a senior project consultant."},
+                    {"role": "user", "content": prompt}
+                ],
+                temperature=0.3
+            )
+
+            project_serializer = ProjectSerializers(project)
+
+            return Response({
+                "Project_Details": project_serializer.data,
+                "Overall_Project_Prediction": {
+                    "Planned_End_Date": project.project_estimation_end_date,
+                    "Predicted_End_Date": predicted_end_date,
+                    "Total_Project_Days": total_project_days,
+                    "Predicted_Project_Days": predicted_project_days,
+                    "Delay_or_Advance_Days": difference_days,
+                    "Progress_Percentage": progress_percent,
+                    "Risk_Level": risk,
+                    "Overall_Suggestion": ai_response.choices[0].message.content.strip()
+                },
+                "Milestone_Wise_Status": milestone_summary
+            }, status=status.HTTP_200_OK)
+
+        except Project.DoesNotExist:
+            return Response(
+                {"error": "Project not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        except Exception as e:
+            return Response(
+                {"error": str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+

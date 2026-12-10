@@ -1,0 +1,69 @@
+# Django Core & REST Framework
+Django==5.2.11
+asgiref==3.11.1
+djangorestframework==3.16.0
+djangorestframework_simplejwt==5.5.1
+django-environ==0.13.0
+django-cors-headers==4.9.0
+django-filter==25.2
+drf-spectacular==0.29.0
+sqlparse==0.5.5
+
+# Database Drivers (PostgreSQL & SQL Server)
+psycopg==3.3.3
+psycopg-binary==3.3.3
+psycopg-pool==3.3.0
+psycopg2==2.9.6
+psycopg2-binary==2.9.11
+pyodbc==5.2.0
+
+# Redis, Caching & ASGI Channels
+redis>=4.6.0
+django-redis==5.4.0
+channels==4.2.2
+channels-redis>=4.0.0
+daphne==4.2.1
+websockets==14.1
+websocket-client==1.8.0
+
+# Task Runners & Scheduling
+celery==5.5.2
+django-celery-beat==2.8.1
+schedule==1.2.0
+
+# Message Queue (Kafka)
+confluent-kafka>=2.0.0
+
+# Cryptography & Security
+cryptography==46.0.5
+
+# Production WSGI/ASGI Servers
+gunicorn>=21.0.0
+waitress>=3.0.0
+uvicorn==0.41.0
+
+# Utilities
+python-dateutil==2.9.0.post0
+validate-email-address==1
+validate_email==1.3
+requests==2.32.3
+
+
+# ML Analytics (Forecasting)
+numpy==1.26.4
+pandas==3.0.1
+scikit-learn==1.3.0
+xgboost==3.1.3
+
+# Media Processing
+Pillow==11.2.1
+ffmpeg-python==0.2.0
+
+# ZUGFeRD Electronic Invoicing & PDF/A-3
+reportlab>=5.0.0
+lxml>=6.0.0
+pypdf>=6.0.0
+factur-x>=7.0
+
+
+
