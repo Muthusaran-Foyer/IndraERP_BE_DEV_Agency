@@ -16,3 +16,12 @@ staticfiles/
 logs/
 .dockerignore
 Dockerfile
+docker-compose.yml
+.vscode/
+.idea/
+*.pem
+core/rsa_auth_private.pem
+celerybeat-schedule.*
+ERDiagram.drawio
+schema.yml
+migrationscripts/

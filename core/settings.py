@@ -79,7 +79,6 @@ INSTALLED_APPS = [
     'complaint_managementapp',
     'mlanalytics',
     'mediaapp',
-    'services.zugferd',
     'kpiapp'
 ]
 
@@ -471,7 +470,6 @@ if 'test' in sys.argv:
             'mlanalytics',
             'marketingapp',
             'mediaapp',
-            'services.zugferd'
         ]
 
         ROOT_URLCONF = 'core.urls'

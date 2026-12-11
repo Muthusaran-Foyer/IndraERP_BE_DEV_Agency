@@ -15,10 +15,6 @@ urlpatterns = [
     path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
     path('api/redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),
 
-    # ZUGFeRD Electronic Invoicing
-    path('api/', include('services.zugferd.urls')),
-    path('api/services/zugferd/', include('services.zugferd.urls')),
-
     # Application APIs
     path('api/adminapp/', include('adminapp.urls')),
     path('api/agencyapp/', include('agencyapp.urls')),

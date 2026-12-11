@@ -102,7 +102,7 @@ class ShipmentDetailsReportTests(TestCase):
         self.order_detail_agency = TblOrderDetails.objects.create(
             agen_trad_po="PO-AGN-001",
             agen_trad_po_id=self.order_agency,
-            category_id=self.group,
+            category_id=self.category,
             product_id=self.product,
             quantity=100.0,
             pending_quantity=100.0,
@@ -393,7 +393,7 @@ class PendingShipmentDetailsReportTests(TestCase):
         self.order_detail_agency = TblOrderDetails.objects.create(
             agen_trad_po="PO-AGN-101",
             agen_trad_po_id=self.order_agency,
-            category_id=self.group,
+            category_id=self.category,
             product_id=self.product,
             quantity=100.0,
             price=10.00
