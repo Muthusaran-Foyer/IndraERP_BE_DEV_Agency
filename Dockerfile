@@ -29,13 +29,13 @@ RUN mkdir -p /app/logs
 # Collect static files (optional, depending on your setup)
 # RUN python manage.py collectstatic --noinput
 
-# Expose port 8000
-EXPOSE 8000
+# Expose port 8005
+EXPOSE 8005
 
 # Run Gunicorn with ASGI application for Django Channels & WebSockets
 CMD ["gunicorn", "-c", "gunicorn.conf.py", "core.asgi:application"]
 
 
 # 1, Build the Docker Image=> docker build -t indra-erp-api .
-# 2. Run the Container => docker run -d -p 8000:8000 --env-file .env --name erp-production indra-erp-api
+# 2. Run the Container => docker run -d -p 8005:8005 --env-file .env --name erp-production indra-erp-api
 # python run_waitress.py

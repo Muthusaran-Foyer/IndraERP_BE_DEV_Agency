@@ -3,8 +3,8 @@ import multiprocessing
 # Gunicorn Configuration File
 # https://docs.gunicorn.org/en/stable/configure.html
 
-# Bind to 0.0.0.0 on port 8000
-bind = "0.0.0.0:8000"
+# Bind to 0.0.0.0 on port 8005
+bind = "0.0.0.0:8005"
 
 # The number of worker processes for handling requests.
 # A positive integer generally in the 2-4 x $(NUM_CORES) range.
