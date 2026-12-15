@@ -6,6 +6,7 @@ from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter, OrderingFilter
 from drf_spectacular.utils import extend_schema, OpenApiParameter, OpenApiTypes
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.http import FileResponse
 import mimetypes
@@ -20,7 +21,10 @@ class ComplaintViewSet(viewsets.ModelViewSet):
     ViewSet for managing complaints. Supports complete CRUD operations,
     searching, filtering, ordering, soft deletion, and stats/scorecards.
     """
-    queryset = Complaint.objects.all()
+    queryset = Complaint.objects.select_related(
+        'customer', 'supplier', 'agency_order', 'agency_shipment', 'agency_schedule',
+        'reporting_manager', 'ticket_responsible_person', 'created_by', 'updated_by'
+    ).all()
     serializer_class = ComplaintSerializer
     permission_classes = [IsAuthenticated]
     parser_classes = [MultiPartParser, FormParser, JSONParser]
@@ -31,6 +35,8 @@ class ComplaintViewSet(viewsets.ModelViewSet):
         'complaint_type',
         'subject',
         'description',
+        'remarks',
+        'supplier_reply',
         'customer__com_name',
         'customer__com_displayname',
         'customer__com_code',
@@ -47,10 +53,20 @@ class ComplaintViewSet(viewsets.ModelViewSet):
         'corrective_action',
         'reporting_manager__username',
         'reporting_manager__display_name',
+        'reporting_manager__first_name',
+        'reporting_manager__last_name',
+        'reporting_manager__email',
         'ticket_responsible_person__username',
         'ticket_responsible_person__display_name',
+        'ticket_responsible_person__first_name',
+        'ticket_responsible_person__last_name',
+        'ticket_responsible_person__email',
     ]
-    ordering_fields = ['created_at', 'complaint_date', 'complaint_type', 'status', 'priority']
+    ordering_fields = [
+        'created_at', 'updated_at', 'complaint_date', 'closed_date',
+        'complaint_no', 'complaint_type', 'status', 'priority',
+        'reporting_manager', 'ticket_responsible_person'
+    ]
 
     def perform_destroy(self, instance):
         # Soft delete execution
@@ -88,6 +104,116 @@ class ComplaintViewSet(viewsets.ModelViewSet):
         Returns only complaints created by the logged-in user.
         """
         queryset = self.filter_queryset(self.get_queryset().filter(created_by=request.user))
+        return self._paginated_response(queryset)
+
+    def _resolve_target_user_id(self, request, *param_names):
+        for name in param_names:
+            raw = request.query_params.get(name)
+            if raw is not None and str(raw).strip() != '':
+                if str(raw).strip().isdigit():
+                    return int(str(raw).strip()), None
+                return None, Response(
+                    {"Error": f"'{name}' must be an integer user ID."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+        return request.user.id, None
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name='reporting_manager_id',
+                type=OpenApiTypes.INT,
+                required=False,
+                description="Optional reporting manager user ID (defaults to logged-in user)."
+            ),
+            OpenApiParameter(name='search', type=OpenApiTypes.STR, required=False, description="Search complaints"),
+            OpenApiParameter(name='status', type=OpenApiTypes.STR, required=False, description="Filter by status"),
+            OpenApiParameter(name='priority', type=OpenApiTypes.STR, required=False, description="Filter by priority"),
+            OpenApiParameter(name='category', type=OpenApiTypes.STR, required=False, description="Filter by category"),
+            OpenApiParameter(name='ordering', type=OpenApiTypes.STR, required=False, description="Order by field"),
+        ],
+        responses={200: ComplaintSerializer(many=True)},
+        description="Returns complaints where the user (or specified reporting_manager_id) is the reporting_manager, with full search, filter, ordering, and pagination."
+    )
+    @action(detail=False, methods=['get'], url_path='reporting-manager')
+    def reporting_manager_tickets(self, request):
+        user_id, err = self._resolve_target_user_id(request, 'reporting_manager_id', 'user_id')
+        if err is not None:
+            return err
+        queryset = self.filter_queryset(self.get_queryset().filter(reporting_manager_id=user_id))
+        return self._paginated_response(queryset)
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name='ticket_responsible_person_id',
+                type=OpenApiTypes.INT,
+                required=False,
+                description="Optional responsible person user ID (defaults to logged-in user)."
+            ),
+            OpenApiParameter(name='search', type=OpenApiTypes.STR, required=False, description="Search complaints"),
+            OpenApiParameter(name='status', type=OpenApiTypes.STR, required=False, description="Filter by status"),
+            OpenApiParameter(name='priority', type=OpenApiTypes.STR, required=False, description="Filter by priority"),
+            OpenApiParameter(name='category', type=OpenApiTypes.STR, required=False, description="Filter by category"),
+            OpenApiParameter(name='ordering', type=OpenApiTypes.STR, required=False, description="Order by field"),
+        ],
+        responses={200: ComplaintSerializer(many=True)},
+        description="Returns complaints where the user (or specified ticket_responsible_person_id) is the ticket_responsible_person, with full search, filter, ordering, and pagination."
+    )
+    @action(detail=False, methods=['get'], url_path='responsible-person')
+    def responsible_person_tickets(self, request):
+        user_id, err = self._resolve_target_user_id(
+            request, 'ticket_responsible_person_id', 'responsible_person_id', 'user_id'
+        )
+        if err is not None:
+            return err
+        queryset = self.filter_queryset(self.get_queryset().filter(ticket_responsible_person_id=user_id))
+        return self._paginated_response(queryset)
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name='role',
+                type=OpenApiTypes.STR,
+                required=False,
+                enum=['all', 'manager', 'reporting_manager', 'responsible', 'ticket_responsible_person', 'created', 'created_by'],
+                description="Scope: 'all' (manager, responsible, or created_by), 'manager', 'responsible', or 'created'."
+            ),
+            OpenApiParameter(
+                name='user_id',
+                type=OpenApiTypes.INT,
+                required=False,
+                description="Optional user ID (defaults to logged-in user)."
+            ),
+            OpenApiParameter(name='search', type=OpenApiTypes.STR, required=False, description="Search complaints"),
+            OpenApiParameter(name='status', type=OpenApiTypes.STR, required=False, description="Filter by status"),
+            OpenApiParameter(name='priority', type=OpenApiTypes.STR, required=False, description="Filter by priority"),
+            OpenApiParameter(name='category', type=OpenApiTypes.STR, required=False, description="Filter by category"),
+            OpenApiParameter(name='ordering', type=OpenApiTypes.STR, required=False, description="Order by field"),
+        ],
+        responses={200: ComplaintSerializer(many=True)},
+        description="Returns tickets assigned to the user as reporting_manager, ticket_responsible_person, or created_by, with role scoping, search, filters, ordering, and pagination."
+    )
+    @action(detail=False, methods=['get'], url_path='my-tickets')
+    def my_tickets(self, request):
+        user_id, err = self._resolve_target_user_id(request, 'user_id')
+        if err is not None:
+            return err
+        role = (request.query_params.get('role') or 'all').strip().lower()
+        base_qs = self.get_queryset()
+        if role in ('manager', 'reporting_manager'):
+            scoped_qs = base_qs.filter(reporting_manager_id=user_id)
+        elif role in ('responsible', 'ticket_responsible_person', 'responsible_person'):
+            scoped_qs = base_qs.filter(ticket_responsible_person_id=user_id)
+        elif role in ('created', 'created_by'):
+            scoped_qs = base_qs.filter(created_by_id=user_id)
+        else:
+            scoped_qs = base_qs.filter(
+                Q(reporting_manager_id=user_id) |
+                Q(ticket_responsible_person_id=user_id) |
+                Q(created_by_id=user_id)
+            ).distinct()
+        queryset = self.filter_queryset(scoped_qs)
         return self._paginated_response(queryset)
 
     @extend_schema(

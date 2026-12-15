@@ -222,7 +222,7 @@ with transaction.atomic():
                 if currency is None:
                     currency = euro_currency
 
-                data["dn_currency"] = currency
+                data["dn_currency"] = currency.id if hasattr(currency, "id") else currency
 
                 # =====================================
                 # Insert

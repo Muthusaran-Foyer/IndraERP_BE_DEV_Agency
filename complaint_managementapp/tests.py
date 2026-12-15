@@ -431,4 +431,101 @@ class ComplaintAPITests(APITestCase):
         self.assertEqual(response_filtered.data['under_investigation'], 1)
         self.assertEqual(response_filtered.data['settled_closed'], 1)
 
+    def test_reporting_manager_and_responsible_person_list_search_filter(self):
+        manager = User.objects.create_user(
+            username='mgr_alice',
+            password='pw',
+            email='alice.mgr@example.com',
+            first_name='Alice',
+            last_name='Manager',
+            display_name='Alice Manager',
+        )
+        responsible = User.objects.create_user(
+            username='resp_bob',
+            password='pw',
+            email='bob.resp@example.com',
+            first_name='Bob',
+            last_name='Responsible',
+            display_name='Bob Responsible',
+        )
+        other = User.objects.create_user(
+            username='other_charlie',
+            password='pw',
+            email='charlie@example.com',
+            display_name='Charlie Other',
+        )
+
+        c1 = Complaint.objects.create(
+            customer=self.customer, supplier=self.supplier, agency_order=self.order,
+            agency_shipment=self.shipment, agency_schedule=self.schedule, complaint_type='Agency',
+            category='Quality', priority='High', status='Open',
+            subject='Broken seal on batch A', description='Seal defect',
+            reporting_manager=manager, ticket_responsible_person=responsible, created_by=self.user,
+        )
+        c2 = Complaint.objects.create(
+            customer=self.customer, supplier=self.supplier, agency_order=self.order,
+            agency_shipment=self.shipment, agency_schedule=self.schedule, complaint_type='Agency',
+            category='Logistics', priority='Low', status='Closed',
+            subject='Late vessel arrival', description='Delayed at port',
+            reporting_manager=manager, ticket_responsible_person=other, created_by=self.user,
+        )
+        c3 = Complaint.objects.create(
+            customer=self.customer, supplier=self.supplier, agency_order=self.order,
+            agency_shipment=self.shipment, agency_schedule=self.schedule, complaint_type='Agency',
+            category='Packing', priority='Critical', status='Open',
+            subject='Wet cartons', description='Moisture damage',
+            reporting_manager=other, ticket_responsible_person=responsible, created_by=other,
+        )
+
+        # 1. Manager sees their tickets on /reporting-manager/
+        self.client.force_authenticate(user=manager)
+        res_mgr = self.client.get(reverse('complaint-reporting-manager-tickets'))
+        self.assertEqual(res_mgr.status_code, status.HTTP_200_OK)
+        mgr_rows = res_mgr.data['results'] if isinstance(res_mgr.data, dict) and 'results' in res_mgr.data else res_mgr.data
+        self.assertEqual({r['id'] for r in mgr_rows}, {c1.id, c2.id})
+
+        # Manager filters by status & searches by subject
+        res_mgr_filtered = self.client.get(
+            reverse('complaint-reporting-manager-tickets'),
+            {'status': 'Open', 'search': 'Broken'}
+        )
+        self.assertEqual(res_mgr_filtered.status_code, status.HTTP_200_OK)
+        mgr_f_rows = res_mgr_filtered.data['results'] if isinstance(res_mgr_filtered.data, dict) and 'results' in res_mgr_filtered.data else res_mgr_filtered.data
+        self.assertEqual([r['id'] for r in mgr_f_rows], [c1.id])
+
+        # 2. Responsible person sees their tickets on /responsible-person/
+        self.client.force_authenticate(user=responsible)
+        res_resp = self.client.get(reverse('complaint-responsible-person-tickets'))
+        self.assertEqual(res_resp.status_code, status.HTTP_200_OK)
+        resp_rows = res_resp.data['results'] if isinstance(res_resp.data, dict) and 'results' in res_resp.data else res_resp.data
+        self.assertEqual({r['id'] for r in resp_rows}, {c1.id, c3.id})
+
+        # Responsible person filters by priority=Critical
+        res_resp_f = self.client.get(
+            reverse('complaint-responsible-person-tickets'),
+            {'priority': 'Critical'}
+        )
+        self.assertEqual(res_resp_f.status_code, status.HTTP_200_OK)
+        resp_f_rows = res_resp_f.data['results'] if isinstance(res_resp_f.data, dict) and 'results' in res_resp_f.data else res_resp_f.data
+        self.assertEqual([r['id'] for r in resp_f_rows], [c3.id])
+
+        # 3. Combined /my-tickets/ endpoint with role scoping
+        res_my_all = self.client.get(reverse('complaint-my-tickets'))
+        self.assertEqual(res_my_all.status_code, status.HTTP_200_OK)
+        my_rows = res_my_all.data['results'] if isinstance(res_my_all.data, dict) and 'results' in res_my_all.data else res_my_all.data
+        self.assertEqual({r['id'] for r in my_rows}, {c1.id, c3.id})
+
+        # 4. Main list supports filtering by ID, name, and search
+        self.client.force_authenticate(user=self.user)
+        list_url = reverse('complaint-list')
+        res_by_id = self.client.get(list_url, {'reporting_manager_id': manager.id, 'ticket_responsible_person_id': responsible.id})
+        self.assertEqual(res_by_id.status_code, status.HTTP_200_OK)
+        id_rows = res_by_id.data['results'] if isinstance(res_by_id.data, dict) and 'results' in res_by_id.data else res_by_id.data
+        self.assertEqual([r['id'] for r in id_rows], [c1.id])
+
+        res_by_name = self.client.get(list_url, {'reporting_manager': 'Alice', 'search': 'Bob'})
+        self.assertEqual(res_by_name.status_code, status.HTTP_200_OK)
+        name_rows = res_by_name.data['results'] if isinstance(res_by_name.data, dict) and 'results' in res_by_name.data else res_by_name.data
+        self.assertEqual([r['id'] for r in name_rows], [c1.id])
+
 
