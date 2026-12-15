@@ -12,6 +12,7 @@ from drf_spectacular.utils import extend_schema
 
 # Model imports
 from configapp.models import TblMasterCompanydetails, TblProductMaster, TblMasterCompanycontacts, TblCurrencyMaster
+from .overview_cards import CurrencyConverter
 from agencyapp.models import (
     TblMasterOrder,
     TblOrderDetails,
@@ -824,6 +825,7 @@ class CustomerOverviewTreeHelper:
                 ).exclude(deleted=True).distinct()
                 shipment_count = shipments_qs.count()
                 status_str = o.approvalstatus or ("Confirmed" if o.so_approval == 1 else "Pending")
+                curr_code, curr_sym = CurrencyConverter.get_code_and_symbol(o.so_cus_currency)
 
                 orders_data.append({
                     "id": o.id,
@@ -836,6 +838,8 @@ class CustomerOverviewTreeHelper:
                     "item_summary": summary_text,
                     "line_items_count": lines_count,
                     "amount": round(total_amt, 2),
+                    "currency": curr_code,
+                    "currency_symbol": curr_sym,
                     "status": status_str,
                     "shipment_count": shipment_count
                 })
@@ -871,6 +875,7 @@ class CustomerOverviewTreeHelper:
                 carrier_info = f"BL: {s.s_bl_no}" if s.s_bl_no else "Agency Shipment"
                 vehicle_info = f"Container: {s.s_container_no}" if s.s_container_no else ""
                 details = f"{carrier_info} • {vehicle_info}".strip(" •")
+                curr_code, curr_sym = CurrencyConverter.get_shipment_currency(s, fallback_currency=order.so_cus_currency)
 
                 shipments_data.append({
                     "id": s.id,
@@ -883,6 +888,8 @@ class CustomerOverviewTreeHelper:
                     "vehicle_info": vehicle_info,
                     "details": details,
                     "amount": round(float(s.s_inv_amt or 0.0), 2),
+                    "currency": curr_code,
+                    "currency_symbol": curr_sym,
                     "status": "Delivered" if s.s_status == 2 else "In Transit",
                     "invoice_count": inv_count
                 })
@@ -915,6 +922,7 @@ class CustomerOverviewTreeHelper:
 
             for dn in dns:
                 dn_amt = float(dn.dn_shipment_amount or dn.dn_fob_amount or 0.0)
+                dn_curr_code, dn_curr_sym = CurrencyConverter.get_code_and_symbol(dn.dn_currency)
                 invoices_data.append({
                     "id": dn.id,
                     "document_no": dn.dn_code or f"DBT-{dn.id}",
@@ -926,6 +934,8 @@ class CustomerOverviewTreeHelper:
                     "taxable_amount": round(dn_amt, 2),
                     "gst_amount": 0.0,
                     "amount": round(dn_amt, 2),
+                    "currency": dn_curr_code,
+                    "currency_symbol": dn_curr_sym,
                     "details": f"Debit Note: {dn.dn_code}",
                     "status": dn.approvalstatus or "Issued",
                     "payment_count": 1 if shipment.s_commission_recieved_status else 0
@@ -934,6 +944,7 @@ class CustomerOverviewTreeHelper:
             # 2. Supplier Invoice
             if shipment.s_inv_no and (not invoice_id or invoice_id == shipment.id):
                 amt = float(shipment.s_inv_amt or 0.0)
+                shp_curr_code, shp_curr_sym = CurrencyConverter.get_shipment_currency(shipment)
                 invoices_data.append({
                     "id": shipment.id,
                     "document_no": shipment.s_inv_no or f"INV-AG-{shipment.id}",
@@ -945,6 +956,8 @@ class CustomerOverviewTreeHelper:
                     "taxable_amount": round(amt, 2),
                     "gst_amount": 0.0,
                     "amount": round(amt, 2),
+                    "currency": shp_curr_code,
+                    "currency_symbol": shp_curr_sym,
                     "details": f"Agency Invoice: {shipment.s_inv_no}",
                     "status": "Issued",
                     "payment_count": 1 if shipment.s_commission_recieved_status else 0
@@ -975,6 +988,7 @@ class CustomerOverviewTreeHelper:
 
             if shipment.s_commission_recieved_status:
                 amt = float(shipment.c_inv_amt or shipment.s_inv_amt or 0.0)
+                pay_curr_code, pay_curr_sym = CurrencyConverter.get_shipment_currency(shipment)
                 payments_data.append({
                     "id": shipment.id,
                     "document_no": f"PAY-AG-{shipment.id}",
@@ -987,6 +1001,8 @@ class CustomerOverviewTreeHelper:
                     "bank_name": "Agency Account",
                     "details": "Commission Realized",
                     "amount": round(amt, 2),
+                    "currency": pay_curr_code,
+                    "currency_symbol": pay_curr_sym,
                     "status": "Success"
                 })
 
@@ -1081,6 +1097,7 @@ class CustomerOrderLifecycleTreeAPIView(APIView):
                                 inv["payments"] = CustomerOverviewTreeHelper.get_payments(inv["id"], "agency")
                             carrier_info = f"BL: {s.s_bl_no}" if s.s_bl_no else "Agency Shipment"
                             vehicle_info = f"Container: {s.s_container_no}" if s.s_container_no else ""
+                            shp_curr_code, shp_curr_sym = CurrencyConverter.get_shipment_currency(s)
                             standalone_ships.append({
                                 "id": s.id,
                                 "document_no": s.s_code or f"SHP-AG-{s.id}",
@@ -1092,6 +1109,8 @@ class CustomerOrderLifecycleTreeAPIView(APIView):
                                 "vehicle_info": vehicle_info,
                                 "details": f"{carrier_info} • {vehicle_info}".strip(" •"),
                                 "amount": round(float(s.s_inv_amt or 0.0), 2),
+                                "currency": shp_curr_code,
+                                "currency_symbol": shp_curr_sym,
                                 "status": "Delivered" if s.s_status == 2 else "In Transit",
                                 "invoice_count": len(invoices),
                                 "invoices": invoices
@@ -1109,6 +1128,8 @@ class CustomerOrderLifecycleTreeAPIView(APIView):
                         "item_summary": f"{len(standalone_ships)} Direct Delivery / Despatch Record(s)",
                         "line_items_count": len(standalone_ships),
                         "amount": round(sum(float(s.get("amount", 0.0) or 0.0) for s in standalone_ships), 2),
+                        "currency": standalone_ships[0]["currency"],
+                        "currency_symbol": standalone_ships[0]["currency_symbol"],
                         "status": "Delivered",
                         "shipment_count": len(standalone_ships),
                         "shipments": standalone_ships

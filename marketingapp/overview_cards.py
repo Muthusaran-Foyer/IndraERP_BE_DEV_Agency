@@ -259,6 +259,43 @@ class CurrencyConverter:
                     shp_curr[shp_id] = int(ord_curr)
         return shp_curr
 
+    @classmethod
+    def get_code_and_symbol(cls, currency_val, ctx=None, default_code="INR"):
+        if ctx is None:
+            ctx = cls.get_currency_context(default_code)
+        if currency_val is None or str(currency_val).strip() == "":
+            code = default_code
+        else:
+            code = cls.resolve_code(currency_val, ctx)
+        sym = ctx["symbols"].get(code, f"{code} ").strip() or code
+        return code, sym
+
+    @classmethod
+    def get_shipment_currency(cls, shipment, fallback_currency=None, ctx=None, default_code="INR"):
+        if ctx is None:
+            ctx = cls.get_currency_context(default_code)
+        curr_val = None
+        if shipment is not None:
+            dn_curr = (
+                TblGeneratedebitnote.objects.filter(dn_shipment_id=shipment, dn_currency__isnull=False)
+                .filter(Q(deleted=False) | Q(deleted__isnull=True))
+                .values_list("dn_currency", flat=True)
+                .first()
+            )
+            if dn_curr is not None:
+                curr_val = dn_curr
+            else:
+                sch_curr = (
+                    shipment.s_schedules.filter(sh_order_id__so_cus_currency__isnull=False)
+                    .values_list("sh_order_id__so_cus_currency", flat=True)
+                    .first()
+                )
+                if sch_curr is not None:
+                    curr_val = sch_curr
+        if curr_val is None:
+            curr_val = fallback_currency
+        return cls.get_code_and_symbol(curr_val, ctx=ctx, default_code=default_code)
+
 
 class CustomerOverviewCardsRequestSerializer(serializers.Serializer):
     customer_id = serializers.IntegerField(required=False, allow_null=True)

@@ -335,3 +335,20 @@ class ExecutiveDashboardAPITests(TestCase):
         self.assertTrue(len(res_cust.data['currency_breakdown']) >= 1)
         ship_card = next(c for c in res_cust.data['cards'] if c['id'] == 'shipments')
         self.assertEqual({b['currency'] for b in ship_card['currency_breakdown']}, {'USD', 'EUR'})
+
+        # 6. customer-overview/tree-flow/ and supplier-overview/tree-flow/
+        res_ctree = self.client.post('/api/customer-overview/tree-flow/', {'customer_id': self.customer.id}, format='json')
+        self.assertEqual(res_ctree.status_code, status.HTTP_200_OK)
+        ord_node = res_ctree.data['data'][0]
+        self.assertIn('currency', ord_node)
+        self.assertIn('currency_symbol', ord_node)
+        self.assertEqual(ord_node['shipments'][0]['currency'], 'EUR')
+        self.assertEqual(ord_node['shipments'][0]['currency_symbol'], '€')
+
+        res_stree = self.client.post('/api/supplier-overview/tree-flow/', {'supplier_id': self.supplier.id}, format='json')
+        self.assertEqual(res_stree.status_code, status.HTTP_200_OK)
+        po_node = res_stree.data['data'][0]
+        self.assertIn('currency', po_node)
+        self.assertIn('currency_symbol', po_node)
+        self.assertEqual(po_node['shipments'][0]['currency'], 'EUR')
+        self.assertEqual(po_node['shipments'][0]['currency_symbol'], '€')

@@ -12,18 +12,13 @@ VALID_FORM_NAMES = {
     "Sales Organization",
     "Company Details",
     "Bank",
-    "Store",
     "Sales Target",
     "Material",
     "Category",
     "Payment Config",
     "Schedule",
     "Shipment",
-    "One To One Invoice",
-    "Despatch",
-    "One To One Many",
     "Product Group",
-    "LC Details",
     "General Offer",
     "Payment Terms",
     "Product Master",
@@ -31,12 +26,7 @@ VALID_FORM_NAMES = {
     "Enquiry",
     "StoreMaster",
     "Quotation",
-    "Supplier Price List",
-    "Purchase Order",
-    "Goods Inward",
     "Mail",
-    "Item Transfer",
-    "Packing List",
     "Assign Task",
     "SystemSetUp",
     "ProductCatalog",
@@ -86,46 +76,11 @@ DOCUMENT_CODE_MAP = {
     "TblOffersMaster": "General Offer",
     "TblOfferDetails": "General Offer",
 
-    # 7. Supplier Price List
-    "TblSupplierpricelist": "Supplier Price List",
-    "TblSupplierpricelistdetails": "Supplier Price List",
-
-    # 8. Purchase Order
-    "TblPurchaseorderheader": "Purchase Order",
-    "TblPurchaseorderdetails": "Purchase Order",
-    "TblPurchaseorderdeliveryschedule": "Purchase Order",
-
-    # 9. Packing List
-    "TblPackingList": "Packing List",
-    "TblPackingListdetails": "Packing List",
-
-    # 10. Goods Inward
-    "TblGoodsinwardheader": "Goods Inward",
-    "TblGoodsinwarddetail": "Goods Inward",
-
-    # 11. One To One Invoice
-    "TblOnetooneinvoice": "One To One Invoice",
-
-    # 12. One To One Many
-    "TblOnetomanyinvoice": "One To One Many",
-
     # 13. Despatch
     "TblDespatchheader": "Despatch",
     "TblDespatchdetails": "Despatch",
-    "TblDespatchheaderStore": "Despatch",
-    "TblDespatchdetailsStore": "Despatch",
-
-    # 14. Item Transfer
-    "TblItemtransfers": "Item Transfer",
-    "TblItemtransfersdetails": "Item Transfer",
-    "TblItemtransfersStore": "Item Transfer",
-    "TblItemtransfersdetailsStore": "Item Transfer",
-
-    # 15. Store & StoreMaster & Store Credit Note
+    # 15. StoreMaster
     "TblStoremaster": "StoreMaster",
-    "TblStore": "Store",
-    "ScnheaderStore": "Store",
-    "ScndetailsStore": "Store",
 
     # 16. User Master & Role
     "TblUserMaster": "User Master",
@@ -216,39 +171,53 @@ FORM_TO_MODEL_FIELDS = {
     "General Offer": [
         ("agencyapp", "TblOffersMaster", "offer_code"),
     ],
-    "Purchase Order": [
-        ("agencyapp", "TblPurchaseorderheader", "po_code"),
-    ],
     "Shipment": [
-        ("agencyapp", "TblShipmentHeader", "sh_code"),
-        ("agencyapp", "TblShipment", "s_code"),
-    ],
-    "Goods Inward": [
-        ("agencyapp", "TblGoodsinwardheader", "gi_code"),
-    ],
-    "Despatch": [
-        ("agencyapp", "TblDespatchheader", "dh_code"),
-    ],
-    "Item Transfer": [
-        ("agencyapp", "TblItemtransfers", "it_code"),
-    ],
-    "One To One Invoice": [
-        ("agencyapp", "TblOnetooneinvoice", "otoi_code"),
-    ],
-    "One To One Many": [
-        ("agencyapp", "TblOnetomanyinvoice", "otmi_code"),
-    ],
-    "Supplier Price List": [
-        ("agencyapp", "TblSupplierpricelist", "spl_code"),
+        ("agencyapp", "TblShipmentHeader", "s_code"),
     ],
     "RFQ": [
         ("agencyapp", "TblRfqAgency", "rfq_code"),
     ],
-    "Packing List": [
-        ("agencyapp", "TblPackingList", "pl_code"),
+    "Company Details": [
+        ("configapp", "TblMasterCompanydetails", "com_code"),
+    ],
+    "User Master": [
+        ("authapp", "User", "user_code"),
+    ],
+    "Role Management": [
+        ("adminapp", "TblMasterRole", "role_code"),
+    ],
+    "Sales Organization": [
+        ("configapp", "TblSalesOrganization", "org_code"),
+    ],
+    "Product Master": [
+        ("configapp", "TblProductMaster", "p_code"),
+    ],
+    "ProductCatalog": [
+        ("configapp", "TblProductcatalogMaster", "pc_code"),
+    ],
+    "Product Group": [
+        ("configapp", "TblProductgroup", "pg_code"),
+    ],
+    "Category": [
+        ("configapp", "TblProductCategory", "pg_code"),
+    ],
+    "Payment Terms": [
+        ("configapp", "TblPaymentTerms", "pt_code"),
+    ],
+    "StoreMaster": [
+        ("configapp", "TblStoremaster", "sm_code"),
     ],
     "Forwarder": [
         ("configapp", "TblForwarderTrackContainer", "forwarder_code"),
+    ],
+    "Complaint Management": [
+        ("complaint_managementapp", "Complaint", "complaint_no"),
+    ],
+    "Assign Task": [
+        ("work_managementapp", "Task", "task_number"),
+    ],
+    "Task List": [
+        ("work_managementapp", "Task", "task_number"),
     ],
 }
 
@@ -491,7 +460,6 @@ class DocumentNumberService:
                     "NotificationLog": {"autogen_prefix": "LOG-", "autogen_startno": "0001"},
                     "ApprovalLog": {"autogen_prefix": "LOG-", "autogen_startno": "0001"},
                     "RFQ": {"autogen_prefix": "RFQ", "autogen_startno": "1"},
-                    "TblRfqStore": {"autogen_prefix": "RFQ", "autogen_startno": "1"},
                     "Task List": {"autogen_prefix": "TSK", "autogen_startno": "1"},
                     "Task": {"autogen_prefix": "TSK", "autogen_startno": "1"},
                     "Forwarder": {"autogen_prefix": "FWD", "autogen_startno": "000001"},
@@ -713,6 +681,75 @@ class DocumentNumberService:
                 logger.info("Synced document sequence to '%s' (next start: %s) for form '%s'", raw_code, next_start, form_name)
                 return True
         return False
+
+    @classmethod
+    def sync_all_document_masters(cls) -> list:
+        """
+        Scans every TblDocumentMaster record against its mapped ERP model(s)
+        in FORM_TO_MODEL_FIELDS and updates last_generated_no and autogen_startno
+        to reflect the highest existing document code.
+        """
+        import re
+        from django.apps import apps
+        from adminapp.models import TblDocumentMaster
+
+        results = []
+        for doc_master in TblDocumentMaster.objects.order_by("id"):
+            form_name = (doc_master.autogen_formname or "").strip()
+            entries = FORM_TO_MODEL_FIELDS.get(form_name, [])
+            if not entries:
+                continue
+
+            prefix = (doc_master.autogen_prefix or "").strip()
+            total_length = getattr(doc_master, "doc_length", None) or 9
+            pad_width = max(1, total_length - len(prefix))
+
+            best_num = -1
+            best_code = None
+
+            for app_label, model_name, field_name in entries:
+                try:
+                    model_cls = apps.get_model(app_label, model_name)
+                except LookupError:
+                    continue
+                if not hasattr(model_cls, field_name):
+                    continue
+
+                values = (
+                    model_cls.objects.exclude(**{f"{field_name}__isnull": True})
+                    .values_list(field_name, flat=True)
+                )
+                for raw in values:
+                    code_str = str(raw or "").strip()
+                    if not code_str:
+                        continue
+                    if prefix and not code_str.startswith(prefix):
+                        continue
+                    seq_part = code_str[len(prefix):] if prefix else code_str
+                    digits = re.findall(r"\d+", seq_part)
+                    if not digits:
+                        continue
+                    try:
+                        num = int(digits[-1])
+                    except ValueError:
+                        continue
+                    if num > best_num:
+                        best_num = num
+                        best_code = code_str
+
+            if best_code is not None and best_num >= 0:
+                next_start = f"{best_num + 1:0{pad_width}d}"[:10]
+                if doc_master.last_generated_no != best_code or doc_master.autogen_startno != next_start:
+                    doc_master.last_generated_no = best_code
+                    doc_master.autogen_startno = next_start
+                    doc_master.save(update_fields=["last_generated_no", "autogen_startno"])
+                results.append({
+                    "id": doc_master.id,
+                    "form_name": form_name,
+                    "last_generated_no": best_code,
+                    "next_start": next_start,
+                })
+        return results
 
     @classmethod
     def assign_document_number(cls, instance: models.Model, field_name: Optional[str] = None) -> models.Model:

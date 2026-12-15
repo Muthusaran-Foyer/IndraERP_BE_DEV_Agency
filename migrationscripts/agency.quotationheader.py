@@ -45,6 +45,7 @@ from agencyapp.models import (
 )
 
 from configapp.models import (
+    TblCurrencyMaster,
     TblMasterCompanydetails,
     TblPaymentTerms,
     TblProductcatalogMaster
@@ -65,6 +66,20 @@ tblproductcatalogmaster_cache = {
     for c in TblProductcatalogMaster.objects.all()
     if c.pc_catalogue_code
 }
+currency_code_by_id = {
+    c.id: c.currency_code
+    for c in TblCurrencyMaster.objects.all()
+    if c.currency_code
+}
+
+
+def resolve_currency_code(val):
+    if val is None:
+        return val
+    raw = str(val).strip()
+    if raw.isdigit():
+        return currency_code_by_id.get(int(raw), raw)
+    return raw
 existing_ids = set(TblQuotationheader.objects.values_list('id', flat=True))
 
 conn = pyodbc.connect(
@@ -350,8 +365,8 @@ with transaction.atomic():
 
                     q_enquiry_id=enquiry,
 
-                    q_currency_code=row_data.get(
-                        "Q_CurrencyCode"
+                    q_currency_code=resolve_currency_code(
+                        row_data.get("Q_CurrencyCode")
                     ),
 
                     q_payment_terms=payment_term,
