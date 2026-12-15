@@ -35,11 +35,8 @@ class AllScheduleDetailsReportAPI(APIView):
     """
     All Schedule Details Report API
     ---------------------------------
-    Multi-type support:
-        order_type / type empty / not passed -> combines Agency + Trading + Store
-        1  -> Agency   (TblSchedule)
-        2  -> Trading  (TblScheduleTrading)
-        3  -> Store    (TblScheduleStore)
+    Agency-only support:
+        order_type / type -> 1 (Agency - TblSchedule)
 
     Filters (all optional):
         - type / order_type: 1=Agency (default: 1)

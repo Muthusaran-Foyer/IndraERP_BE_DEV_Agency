@@ -314,7 +314,6 @@ class PendingCommissionDetailsReportAPIView(APIView):
             return queryset
         return queryset.filter(**{f"{date_field}__gte": start_date})
 
-    # ─── TRADING queryset & builder ───────────────────────────────
     def load_currency_cache(self):
         currency_map = {}
         try:

@@ -1181,7 +1181,7 @@ class TblMasterUomDropdown(APIView):
 
 class ShipmentDropdownAPIView(APIView):
     """
-    Returns shipment dropdown list filtered by order_id, customer_id, and module_type (Agency, Trading, Store).
+    Returns shipment dropdown list filtered by order_id, customer_id, and module_type (Agency).
     Response format:
     [
       {
@@ -1199,8 +1199,8 @@ class ShipmentDropdownAPIView(APIView):
                 name='module_type',
                 type=OpenApiTypes.STR,
                 required=True,
-                enum=['Agency', 'Trading', 'Store'],
-                description="Module type / business type (Agency, Trading, Store)"
+                enum=['Agency'],
+                description="Module type / business type (Agency)"
             ),
             OpenApiParameter(
                 name='order_id',
@@ -1238,14 +1238,14 @@ class ShipmentDropdownAPIView(APIView):
 
             if not module_type:
                 return Response(
-                    {"Error": "'module_type' (or 'business_type') query parameter is required (e.g. Agency, Trading, Store)."},
+                    {"Error": "'module_type' (or 'business_type') query parameter is required (e.g. Agency)."},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
             module_type = str(module_type).strip().capitalize()
-            if module_type not in ['Agency', 'Trading', 'Store']:
+            if module_type != 'Agency':
                 return Response(
-                    {"Error": "Invalid 'module_type'. Must be one of 'Agency', 'Trading', 'Store'."},
+                    {"Error": "Invalid 'module_type'. Must be 'Agency'."},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
@@ -1307,7 +1307,7 @@ class ShipmentDetailDropdownAPIView(APIView):
                 name='module_type',
                 type=OpenApiTypes.STR,
                 required=True,
-                enum=['Agency', 'Trading', 'Store'],
+                enum=['Agency'],
                 description="Module type"
             )
         ],
@@ -1346,9 +1346,9 @@ class ShipmentDetailDropdownAPIView(APIView):
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
-            if module_type not in ['Agency', 'Trading', 'Store']:
+            if module_type != 'Agency':
                 return Response(
-                    {"Error": "Invalid 'module_type'. Must be one of 'Agency', 'Trading', 'Store'."},
+                    {"Error": "Invalid 'module_type'. Must be 'Agency'."},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
@@ -1542,7 +1542,7 @@ class TblMasterOrderDropdown(APIView):
 
 class InvoiceDropdownAPIView(APIView):
     """
-    Returns invoice dropdown list filtered by customer_id (optional) and module_type (Agency, Trading, Store).
+    Returns invoice dropdown list filtered by customer_id (optional) and module_type (Agency).
     Response format:
     [
       {
@@ -1566,7 +1566,7 @@ class InvoiceDropdownAPIView(APIView):
                 name='module_type',
                 type=OpenApiTypes.STR,
                 required=True,
-                enum=['Agency', 'Trading', 'Store'],
+                enum=['Agency'],
                 description="Module type"
             )
         ],
@@ -1605,9 +1605,9 @@ class InvoiceDropdownAPIView(APIView):
                         status=status.HTTP_400_BAD_REQUEST
                     )
 
-            if module_type not in ['Agency', 'Trading', 'Store']:
+            if module_type != 'Agency':
                 return Response(
-                    {"Error": "Invalid 'module_type'. Must be one of 'Agency', 'Trading', 'Store'."},
+                    {"Error": "Invalid 'module_type'. Must be 'Agency'."},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
@@ -1636,10 +1636,10 @@ class InvoiceDropdownAPIView(APIView):
 class CustomerOfferDropdownAPIView(APIView):
     """
     Returns Customer Offer (Quotation) dropdown list filtered by customer_id (TblMasterCompanydetails)
-    and module_type ('Agency', 'Trading', 'Store' — default 'Agency').
+    and module_type ('Agency' — default 'Agency').
     Query params: 
         customer_id or company_id (required) — ID from TblMasterCompanydetails
-        module_type (optional) — 'Agency', 'Trading', or 'Store' (default 'Agency')
+        module_type (optional) — 'Agency' (default 'Agency')
     Response fields: id, q_code, offer_code, q_date, q_total_value
     """
     authentication_classes = [JWTAuthentication]
@@ -1649,7 +1649,7 @@ class CustomerOfferDropdownAPIView(APIView):
         parameters=[
             OpenApiParameter(name='customer_id', type=OpenApiTypes.INT, required=False, description="ID of the customer/company"),
             OpenApiParameter(name='company_id', type=OpenApiTypes.INT, required=False, description="Alias for customer_id"),
-            OpenApiParameter(name='module_type', type=OpenApiTypes.STR, required=False, enum=['Agency', 'Trading', 'Store'], description="Module type (Default: Agency)"),
+            OpenApiParameter(name='module_type', type=OpenApiTypes.STR, required=False, enum=['Agency'], description="Module type (Default: Agency)"),
         ],
         responses={
             200: {
@@ -1719,14 +1719,14 @@ class CustomerOfferDropdownAPIView(APIView):
 
 class ScheduleDropdownAPIView(APIView):
     """
-    Returns dropdown list of schedules filtered by module_type (Agency, Trading, Store) and optional customer_id / order_id.
+    Returns dropdown list of schedules filtered by module_type (Agency) and optional customer_id / order_id.
     """
     authentication_classes = [JWTAuthentication]
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
         parameters=[
-            OpenApiParameter(name='module_type', type=OpenApiTypes.STR, required=False, enum=['Agency', 'Trading', 'Store']),
+            OpenApiParameter(name='module_type', type=OpenApiTypes.STR, required=False, enum=['Agency']),
             OpenApiParameter(name='customer_id', type=OpenApiTypes.INT, required=False),
             OpenApiParameter(name='order_id', type=OpenApiTypes.INT, required=False),
         ],
@@ -1763,7 +1763,7 @@ class ScheduleDropdownAPIView(APIView):
 class SupplierOfferDropdownAPIView(APIView):
     """
     Returns dropdown list of Supplier Offers (TblOffersMaster) filtered by supplier_id (optional),
-    module_type ('Agency', 'Trading', 'Store' - default 'Agency'), and approval eligibility:
+    module_type ('Agency' - default 'Agency'), and approval eligibility:
       - approvalflow = false (or null): eligible unless status is PENDING, REJECTED, CANCELLED
       - approvalflow = true: eligible only if approvalstatus == 'APPROVED'
       - never shows PENDING, REJECTED, CANCELLED
@@ -1775,7 +1775,7 @@ class SupplierOfferDropdownAPIView(APIView):
         parameters=[
             OpenApiParameter(name='supplier_id', type=OpenApiTypes.INT, required=False, description="Filter offers by supplier ID (TblMasterCompanydetails)"),
             OpenApiParameter(name='company_id', type=OpenApiTypes.INT, required=False, description="Alias for supplier_id"),
-            OpenApiParameter(name='module_type', type=OpenApiTypes.STR, required=False, enum=['Agency', 'Trading', 'Store'], description="Module type (Default: Agency)"),
+            OpenApiParameter(name='module_type', type=OpenApiTypes.STR, required=False, enum=['Agency'], description="Module type (Default: Agency)"),
         ],
         responses={200: OpenApiTypes.OBJECT},
         description="Dropdown list of Supplier Offers filtered by supplier and approval eligibility."

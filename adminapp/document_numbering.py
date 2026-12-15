@@ -53,111 +53,61 @@ VALID_FORM_NAMES = {
 }
 
 # Centralized Document Mapping Configuration
-# Maps Django model names (Agency, Trading, Store, Admin, Config, etc.)
+# Maps Django model names (Agency, Admin, Config, etc.)
 # directly to the official autogen_formname column values in TblDocumentMaster.
 DOCUMENT_CODE_MAP = {
     # RFQ / Request For Quotation
     "TblRfq": "RFQ",
     "TblRfqAgency": "RFQ",
-    "TblRfqTrading": "RFQ",
-    "TblRfqStore": "RFQ",
 
     # 1. Enquiry
     "TblEnquiry": "Enquiry",
     "TblEnquiryheader": "Enquiry",
     "TblEnquirydetails": "Enquiry",
-    "TblEnquiryTrading": "Enquiry",
-    "TblEnquiryheaderTrading": "Enquiry",
-    "TblEnquiryheaderindetailsTrading": "Enquiry",
-    "TblEnquiryStore": "Enquiry",
-    "TblEnquiryheaderStore": "Enquiry",
-    "TblEnquiryheaderindetailsStore": "Enquiry",
 
     # 2. Quotation
     "TblQuotation": "Quotation",
     "TblQuotationheader": "Quotation",
     "TblQuotationdetails": "Quotation",
-    "TblQuotationTrading": "Quotation",
-    "TblQuotationheaderTrading": "Quotation",
-    "TblQuotationdetailsTrading": "Quotation",
-    "TblQuotationStore": "Quotation",
-    "TblQuotationheaderStore": "Quotation",
-    "TblQuotationdetailsStore": "Quotation",
 
     # 3. Schedule
     "TblSchedule": "Schedule",
-    "TblScheduleTrading": "Schedule",
-    "TblScheduleStore": "Schedule",
-    "SuppliersscheduleheaderStore": "Schedule",
-    "SupplierscheduleheaderStore": "Schedule",
 
     # 4. General Order
     "TblMasterOrder": "General Order",
     "TblOrderDetails": "General Order",
-    "TblMasterOrderTrading": "General Order",
-    "TblOrderDetailsTrading": "General Order",
-    "TblMasterOrderStore": "General Order",
-    "TblOrderDetailsStore": "General Order",
 
     # 5. Shipment
     "TblShipment": "Shipment",
     "TblShipmentHeader": "Shipment",
     "TblShipmentDetails": "Shipment",
-    "TblShipmentTrading": "Shipment",
-    "TblShipmentHeaderTrading": "Shipment",
-    "TblShipmentDetailsTrading": "Shipment",
-    "TblShipmentStore": "Shipment",
-    "TblShipmentHeaderStore": "Shipment",
-    "TblShipmentDetailsStore": "Shipment",
 
     # 6. General Offer
     "TblOffersMaster": "General Offer",
     "TblOfferDetails": "General Offer",
-    "TblOffersMasterTrading": "General Offer",
-    "TblOfferDetailsTrading": "General Offer",
-    "TblOffersMasterStore": "General Offer",
-    "TblOfferDetailsStore": "General Offer",
 
     # 7. Supplier Price List
     "TblSupplierpricelist": "Supplier Price List",
     "TblSupplierpricelistdetails": "Supplier Price List",
-    "TblSupplierpricelistTrading": "Supplier Price List",
-    "TblSupplierpricelistdetailsTrading": "Supplier Price List",
-    "TblSupplierpricelistStore": "Supplier Price List",
-    "TblSupplierpricelistdetailsStore": "Supplier Price List",
 
     # 8. Purchase Order
     "TblPurchaseorderheader": "Purchase Order",
     "TblPurchaseorderdetails": "Purchase Order",
     "TblPurchaseorderdeliveryschedule": "Purchase Order",
-    "TblPurchaseorderheaderTrading": "Purchase Order",
-    "TblPurchaseorderdetailsTrading": "Purchase Order",
-    "TblPurchaseorderdeliveryscheduleTrading": "Purchase Order",
-    "TblPurchaseorderheaderStore": "Purchase Order",
-    "TblPurchaseorderdetailsStore": "Purchase Order",
-    "TblPurchaseorderdeliveryscheduleStore": "Purchase Order",
 
     # 9. Packing List
     "TblPackingList": "Packing List",
     "TblPackingListdetails": "Packing List",
-    "TblPackingListTrading": "Packing List",
-    "TblPackingListdetailsTrading": "Packing List",
-    "TblPackingListStore": "Packing List",
-    "TblPackingListdetailsStore": "Packing List",
 
     # 10. Goods Inward
     "TblGoodsinwardheader": "Goods Inward",
     "TblGoodsinwarddetail": "Goods Inward",
-    "TblGoodsinwardheaderStore": "Goods Inward",
-    "TblGoodsinwarddetailStore": "Goods Inward",
 
     # 11. One To One Invoice
     "TblOnetooneinvoice": "One To One Invoice",
-    "TblOnetooneinvoiceTrading": "One To One Invoice",
 
     # 12. One To One Many
     "TblOnetomanyinvoice": "One To One Many",
-    "TblOnetomanyinvoiceStore": "One To One Many",
 
     # 13. Despatch
     "TblDespatchheader": "Despatch",
@@ -238,8 +188,6 @@ DOCUMENT_CODE_MAP = {
     # 20. Payment
     "Payment": "Payment",
     "TblInvoicePayment": "Payment",
-    "TblInvoicePaymentStore": "Payment",
-    "TblInvoicePaymentTrading": "Payment",
     "TblInvoicePaymentAgency": "Payment",
     "InvoicePayment": "Payment",
 
@@ -312,7 +260,7 @@ for form_name in VALID_FORM_NAMES:
 class DocumentNumberService:
     """
     Centralized Document Numbering Service driven by TblDocumentMaster table.
-    Maps Django models across agencyapp, tradingapp, storeapp, and admin apps to their
+    Maps Django models across agencyapp and admin apps to their
     corresponding TblDocumentMaster autogen_formname records so equivalent business documents
     share global document sequences directly configured in TblDocumentMaster.
     """

@@ -236,3 +236,102 @@ class ExecutiveDashboardAPITests(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIn('top_kpi_cards', response.data['data'])
         self.assertNotIn('exception_monitoring', response.data['data'])
+
+    def test_multi_currency_breakdown_across_endpoints(self):
+        # Seed a second EUR shipment + commission (220 EUR * 1.1 / 1.0 = 242 USD)
+        eur_shipment = TblShipmentHeader.objects.create(
+            s_code="SHP-DYN-EUR-002",
+            s_type=1,
+            s_cust_sup=self.customer,
+            s_supplier_id=self.supplier,
+            s_sales_person=self.user,
+            s_schedule_id=str(self.schedule.id),
+            s_inv_no="INV-DYN-EUR-002",
+            s_inv_date=timezone.make_aware(datetime.datetime(2026, 7, 15)),
+            s_inv_amt=Decimal("2000.00"),
+            s_bal_amt=Decimal("500.00"),
+            s_status=1,
+            is_sent_customer=False,
+            s_commission_recieved_status=False,
+            com_key=1,
+            deleted=False,
+        )
+        eur_shipment.s_schedules.add(self.schedule)
+        TblShipmentDetails.objects.create(
+            sd_pid=eur_shipment.id,
+            sd_type=1,
+            sd_schedule_id=self.schedule,
+            sd_order_detail_id=self.order_detail,
+            sd_product_id=self.product,
+            sd_scheduled_quantity=Decimal("20.00"),
+            sd_quantity=Decimal("20.00"),
+        )
+        TblGeneratedebitnote.objects.create(
+            dn_code="DN-DYN-EUR-002",
+            dn_shipment_id=eur_shipment,
+            dn_currency=self.eur.id,
+            dn_status=0,
+            dn_shipment_amount=Decimal("200.00"),
+            dn_fob_status=0,
+            com_key=1,
+            deleted=False,
+        )
+        TblCommissionrecieve.objects.create(
+            cr_code="CR-DYN-EUR-002",
+            cr_shipment_id=eur_shipment,
+            cr_shipment_amount=Decimal("2000.00"),
+            cr_fab_amount=Decimal("0.00"),
+            cr_commission_amount=Decimal("200.00"),
+            cr_commission_recieved=Decimal("220.00"),
+            cr_date=timezone.make_aware(datetime.datetime(2026, 7, 20)),
+            com_key=1,
+            deleted=False,
+        )
+
+        # 1. summary-cards
+        res_cards = self.client.get(reverse('executive-dashboard-summary-cards'), {'currency': 'USD'})
+        self.assertEqual(res_cards.status_code, status.HTTP_200_OK)
+        d_cards = res_cards.data['data']
+        self.assertEqual(d_cards['total_revenue']['raw_value'], 1342.0)
+        cb_map = {item['currency']: item for item in d_cards['currency_breakdown']}
+        self.assertEqual(cb_map['USD']['native_raw'], 1100.0)
+        self.assertEqual(cb_map['EUR']['native_raw'], 220.0)
+        self.assertEqual(cb_map['EUR']['converted_raw'], 242.0)
+
+        # 2. revenue-trend
+        res_trend = self.client.get(reverse('executive-dashboard-revenue-trend'), {'currency': 'USD'})
+        self.assertEqual(res_trend.status_code, status.HTTP_200_OK)
+        d_trend = res_trend.data['data']
+        self.assertEqual({item['currency'] for item in d_trend['currency_breakdown']}, {'USD', 'EUR'})
+        self.assertEqual(d_trend['revenue_by_currency']['total_converted_raw'], 1342.0)
+
+        # 3. department-performance
+        res_dept = self.client.get(reverse('executive-dashboard-department-performance'), {'currency': 'USD'})
+        self.assertEqual(res_dept.status_code, status.HTTP_200_OK)
+        d_dept = res_dept.data['data']
+        self.assertEqual(d_dept['currency'], 'USD')
+        self.assertTrue(len(d_dept['currency_breakdown']) >= 1)
+
+        # 4. top-performers
+        res_top = self.client.get(reverse('executive-dashboard-top-performers'), {'currency': 'USD'})
+        self.assertEqual(res_top.status_code, status.HTTP_200_OK)
+        d_top = res_top.data['data']
+        self.assertEqual({item['currency'] for item in d_top['currency_breakdown']}, {'USD', 'EUR'})
+        self.assertEqual({item['currency'] for item in d_top['top_5_salesman'][0]['currency_breakdown']}, {'USD', 'EUR'})
+
+        # 5. customer-overview/cards-summary/
+        res_cust = self.client.post(
+            '/api/customer-overview/cards-summary/',
+            {
+                'customer_id': self.customer.id,
+                'currency': 'USD',
+                'from_date': '2026-01-01',
+                'to_date': '2026-12-31',
+            },
+            format='json',
+        )
+        self.assertEqual(res_cust.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_cust.data['currency'], 'USD')
+        self.assertTrue(len(res_cust.data['currency_breakdown']) >= 1)
+        ship_card = next(c for c in res_cust.data['cards'] if c['id'] == 'shipments')
+        self.assertEqual({b['currency'] for b in ship_card['currency_breakdown']}, {'USD', 'EUR'})

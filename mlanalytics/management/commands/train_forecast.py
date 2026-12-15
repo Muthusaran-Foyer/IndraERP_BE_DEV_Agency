@@ -8,7 +8,7 @@ Run on a schedule (celery beat / cron), e.g. nightly or monthly:
     python manage.py train_forecast --horizon 12         # default is already 12
     python manage.py train_forecast --clear-stale        # wipe old rows first
 
-Builds ONE combined monthly revenue history across trading + store + agency,
+Builds ONE combined monthly revenue history for agency,
 fits ARIMA / LSTM / Prophet / XGBoost / Ensemble models, backtests each on
 held-out months, and writes ALL model predictions into RevenueForecast so the
 AI Forecast Analytics API can serve any one of them.

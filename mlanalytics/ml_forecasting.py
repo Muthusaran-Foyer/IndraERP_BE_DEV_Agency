@@ -2,7 +2,7 @@
 mlanalytics/ml_forecasting.py
 ================================
 Fits ARIMA / LSTM / Prophet(-style) models on a single COMBINED monthly
-revenue time series (trading + store + agency — no org/branch split),
+revenue time series (agency only — no org/branch split),
 backtests each one on held-out months to get a real MAPE, and returns the
 best performer (or a specific one if you force it).
 
@@ -36,12 +36,11 @@ FORECAST_HORIZON_MONTHS = 12  # store 12 future months so API can serve any fore
 
 
 # ----------------------------------------------------------------------------
-# Revenue history (combined trading + store + agency — no org split)
+# Revenue history (agency only — no org split)
 # ----------------------------------------------------------------------------
 def _monthly_revenue_history():
     """
-    {date(first-of-month): Decimal} — single combined revenue series across
-    trading + store + agency. No org/branch split.
+    {date(first-of-month): Decimal} — agency revenue series (no org/branch split).
 
     Agency uses TblGeneratedebitnote.dn_shipment_amount, dated by created_date,
     same proxy the executive dashboard uses (the model has no explicit

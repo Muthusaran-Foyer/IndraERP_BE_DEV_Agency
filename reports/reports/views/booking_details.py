@@ -38,7 +38,7 @@ class BookingDetailsReportAPI(APIView):
         salesperson -> customer -> supplier -> order (scNo) -> products
 
     Filters (all optional):
-        order_type    : 1=Agency, 2=Trading, 3=Store, empty=All combined
+        order_type    : 1=Agency (default: 1)
         from_date     : YYYY-MM-DD
         to_date       : YYYY-MM-DD
         salesperson_id

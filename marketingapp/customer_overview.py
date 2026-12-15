@@ -902,12 +902,14 @@ class CustomerOverviewTreeHelper:
             return invoices_data
 
         if ind_type == "agency":
-            shipment = TblShipmentHeader.objects.filter(pk=shipment_id).exclude(deleted=True).first()
+            shipment = TblShipmentHeader.objects.filter(pk=shipment_id).filter(Q(deleted=False) | Q(deleted__isnull=True)).first()
             if not shipment:
                 return invoices_data
 
-            # 1. Debit Notes
-            dns = TblGeneratedebitnote.objects.filter(dn_shipment_id=shipment).exclude(deleted=True)
+            # 1. Debit Notes (exclude soft-deleted debit notes)
+            dns = TblGeneratedebitnote.objects.filter(
+                dn_shipment_id=shipment
+            ).filter(Q(deleted=False) | Q(deleted__isnull=True))
             if invoice_id:
                 dns = dns.filter(pk=invoice_id)
 
@@ -963,10 +965,10 @@ class CustomerOverviewTreeHelper:
             return payments_data
 
         if ind_type == "agency":
-            shipment = TblShipmentHeader.objects.filter(pk=invoice_id).exclude(deleted=True).first()
+            shipment = TblShipmentHeader.objects.filter(pk=invoice_id).filter(Q(deleted=False) | Q(deleted__isnull=True)).first()
             if not shipment:
-                dn = TblGeneratedebitnote.objects.filter(pk=invoice_id).exclude(deleted=True).first()
-                if dn and dn.dn_shipment_id:
+                dn = TblGeneratedebitnote.objects.filter(pk=invoice_id).filter(Q(deleted=False) | Q(deleted__isnull=True)).select_related("dn_shipment_id").first()
+                if dn and dn.dn_shipment_id and dn.dn_shipment_id.deleted is not True:
                     shipment = dn.dn_shipment_id
             if not shipment:
                 return payments_data
@@ -1368,11 +1370,11 @@ class CustomerPOSearchRequestSerializer(serializers.Serializer):
     customer_id = serializers.IntegerField(required=True, help_text="Customer ID (COM_ID)")
     search_query = serializers.CharField(required=False, allow_blank=True, default="", help_text="Search term for PO Code, Customer PO No, Product Name")
     industry_type = serializers.ChoiceField(
-        choices=["trading", "agency", "store", "all"],
+        choices=["agency", "all"],
         required=False,
         default="all",
         allow_null=True,
-        help_text="Optional Industry Type filter: trading, agency, store, or all"
+        help_text="Optional Industry Type filter: agency or all"
     )
 
 class CustomerPOSearchAPIView(APIView):

@@ -84,7 +84,7 @@ class CustomerOrderScheduleAnalyticsAPIView(APIView):
     Customer Order Schedule Analytics API.
     Analyzes how schedules were raised from a given Customer Order (Master Order),
     and calculates the ordered quantity, scheduled quantity, and pending schedule quantity
-    for each and every product item in the order across Agency, Trading, and Store business types.
+    for each and every product item in the order for Agency business type.
     """
     authentication_classes = [JWTAuthentication]
     permission_classes = [IsAuthenticated]
@@ -98,7 +98,7 @@ class CustomerOrderScheduleAnalyticsAPIView(APIView):
                 name="business_type",
                 type=OpenApiTypes.STR,
                 required=True,
-                description="Business type: 'agency', 'trading', or 'store' (or 1, 2, 3)",
+                description="Business type: 'agency' (or 1)",
             ),
             OpenApiParameter(
                 name="customer_order_id",
@@ -148,7 +148,7 @@ class CustomerOrderScheduleAnalyticsAPIView(APIView):
             if not raw_btype:
                 return Response(
                     {
-                        "Error": "business_type parameter is required. Supported values: 'agency', 'trading', 'store' (or 1, 2, 3)."
+                        "Error": "business_type parameter is required. Supported values: 'agency' (or 1)."
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )

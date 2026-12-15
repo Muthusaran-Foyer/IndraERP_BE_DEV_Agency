@@ -199,6 +199,38 @@ class ExecutiveDashboardSelector:
             return f"{sign}{symbol}{abs_val / 1_000:.1f}K"
         return f"{sign}{symbol}{abs_val:,.2f}"
 
+    @staticmethod
+    def _new_currency_buckets():
+        return defaultdict(lambda: {"native": 0.0, "converted": 0.0, "count": 0})
+
+    @staticmethod
+    def _accumulate_currency(bucket_map, curr_code, native_val, converted_val):
+        entry = bucket_map[curr_code]
+        entry["native"] += float(native_val or 0.0)
+        entry["converted"] += float(converted_val or 0.0)
+        entry["count"] += 1
+
+    @classmethod
+    def _build_currency_breakdown(cls, bucket_map, total_converted, ctx):
+        sym_default = ctx["target_symbol"]
+        breakdown = []
+        for curr_code, stats in sorted(bucket_map.items(), key=lambda x: x[1]["converted"], reverse=True):
+            native_val = stats["native"]
+            conv_val = stats["converted"]
+            curr_sym = ctx["symbols"].get(curr_code, f"{curr_code} " if curr_code != ctx["target_code"] else sym_default)
+            pct = round((conv_val / total_converted) * 100, 1) if total_converted > 0 else 0.0
+            breakdown.append({
+                "currency": curr_code,
+                "currency_symbol": curr_sym.strip() or curr_code,
+                "native_raw": round(native_val, 2),
+                "native_formatted": cls._format_compact(native_val, curr_sym),
+                "converted_raw": round(conv_val, 2),
+                "converted_formatted": cls._format_compact(conv_val, sym_default),
+                "count": stats["count"],
+                "share_pct": pct,
+            })
+        return breakdown
+
     @classmethod
     def _country_code(cls, country_name):
         if not country_name:
@@ -325,13 +357,19 @@ class ExecutiveDashboardSelector:
 
         total_rev = 0.0
         monthly_rev = defaultdict(float)
+        rev_by_curr = cls._new_currency_buckets()
         salesman_totals = defaultdict(lambda: {"name": "", "val": 0.0})
+        salesman_curr_buckets = defaultdict(cls._new_currency_buckets)
         customer_totals = defaultdict(lambda: {"name": "", "val": 0.0})
+        customer_curr_buckets = defaultdict(cls._new_currency_buckets)
 
         for c in comm_rows:
             src_curr = shp_curr_map.get(c.cr_shipment_id_id)
-            amt = cls._convert_amount(c.cr_commission_recieved, src_curr, ctx)
+            src_code = cls._resolve_code(src_curr, ctx)
+            native_amt = float(c.cr_commission_recieved or 0.0)
+            amt = cls._convert_amount(native_amt, src_curr, ctx)
             total_rev += amt
+            cls._accumulate_currency(rev_by_curr, src_code, native_amt, amt)
             if c.cr_date:
                 monthly_rev[c.cr_date.strftime("%Y-%m")] += amt
             shp = c.cr_shipment_id
@@ -341,10 +379,12 @@ class ExecutiveDashboardSelector:
                     sp_name = getattr(sp, "display_name", None) or f"{sp.first_name} {sp.last_name}".strip() or sp.username
                     salesman_totals[sp.id]["name"] = sp_name
                     salesman_totals[sp.id]["val"] += amt
+                    cls._accumulate_currency(salesman_curr_buckets[sp.id], src_code, native_amt, amt)
                 if shp.s_cust_sup:
                     cust = shp.s_cust_sup
                     customer_totals[cust.id]["name"] = cust.com_displayname or cust.com_name or f"Customer #{cust.id}"
                     customer_totals[cust.id]["val"] += amt
+                    cls._accumulate_currency(customer_curr_buckets[cust.id], src_code, native_amt, amt)
 
         # Prior period comparison for revenue
         prev_start, prev_end = cls._prior_period_dates(filters)
@@ -372,9 +412,13 @@ class ExecutiveDashboardSelector:
         pending_dn_count = len(dn_rows)
         pending_dn_amount = 0.0
         dn_monthly = defaultdict(float)
+        dn_by_curr = cls._new_currency_buckets()
         for row in dn_rows:
-            conv = cls._convert_amount(row["dn_shipment_amount"], row["dn_currency"], ctx)
+            native_dn = float(row["dn_shipment_amount"] or 0.0)
+            src_code = cls._resolve_code(row["dn_currency"], ctx)
+            conv = cls._convert_amount(native_dn, row["dn_currency"], ctx)
             pending_dn_amount += conv
+            cls._accumulate_currency(dn_by_curr, src_code, native_dn, conv)
             if row["created_date"]:
                 dn_monthly[row["created_date"].strftime("%Y-%m")] += conv
 
@@ -392,10 +436,14 @@ class ExecutiveDashboardSelector:
         pending_shipments_cnt = len(pending_inv_rows)
         pending_inv_val = 0.0
         pending_inv_monthly = defaultdict(float)
+        inv_by_curr = cls._new_currency_buckets()
         for r in pending_inv_rows:
             raw_amt = r["s_bal_amt"] if r["s_bal_amt"] is not None else (r["s_inv_amt"] or 0)
-            conv = cls._convert_amount(raw_amt, pending_inv_shp_curr.get(r["id"]), ctx)
+            src_curr = pending_inv_shp_curr.get(r["id"])
+            src_code = cls._resolve_code(src_curr, ctx)
+            conv = cls._convert_amount(raw_amt, src_curr, ctx)
             pending_inv_val += conv
+            cls._accumulate_currency(inv_by_curr, src_code, raw_amt, conv)
             dt = r["s_inv_date"] or r["created_date"]
             if dt:
                 pending_inv_monthly[dt.strftime("%Y-%m")] += conv
@@ -426,9 +474,23 @@ class ExecutiveDashboardSelector:
         top_sales_name = top_sales_item[1]["name"] if top_sales_item else "No Salesman Data"
         top_sales_val = top_sales_item[1]["val"] if top_sales_item else 0.0
 
+        rev_currency_breakdown = cls._build_currency_breakdown(rev_by_curr, total_rev, ctx)
+        dn_currency_breakdown = cls._build_currency_breakdown(dn_by_curr, pending_dn_amount, ctx)
+        inv_currency_breakdown = cls._build_currency_breakdown(inv_by_curr, pending_inv_val, ctx)
+        top_cust_breakdown = (
+            cls._build_currency_breakdown(customer_curr_buckets[top_cust_item[0]], top_cust_val, ctx)
+            if top_cust_item else []
+        )
+        top_sales_breakdown = (
+            cls._build_currency_breakdown(salesman_curr_buckets[top_sales_item[0]], top_sales_val, ctx)
+            if top_sales_item else []
+        )
+
         return {
             "business_type": "agency",
             "currency": code,
+            "currency_symbol": sym.strip() or code,
+            "currency_breakdown": rev_currency_breakdown,
             "total_revenue": {
                 "label": "Agency Commission Revenue",
                 "formatted_value": cls._format_compact(total_rev, sym),
@@ -437,6 +499,7 @@ class ExecutiveDashboardSelector:
                 "change_vs_ly_pct": rev_change_pct,
                 "compare_label": "vs Prior Period",
                 "trend_sparkline": rev_sparkline,
+                "currency_breakdown": rev_currency_breakdown,
             },
             "pending_debit_notes": {
                 "formatted_value": cls._format_compact(pending_dn_amount, sym),
@@ -445,6 +508,7 @@ class ExecutiveDashboardSelector:
                 "currency": code,
                 "badge_text": f"{pending_dn_count} Pending",
                 "trend_sparkline": dn_sparkline,
+                "currency_breakdown": dn_currency_breakdown,
             },
             "pending_invoices": {
                 "formatted_value": cls._format_compact(pending_inv_val, sym),
@@ -453,6 +517,7 @@ class ExecutiveDashboardSelector:
                 "currency": code,
                 "badge_text": f"{pending_shipments_cnt} Agency Shipments",
                 "trend_sparkline": inv_sparkline,
+                "currency_breakdown": inv_currency_breakdown,
             },
             "total_shipments": {
                 "formatted_value": f"{total_shipments_cnt:,}",
@@ -468,6 +533,7 @@ class ExecutiveDashboardSelector:
                 "raw_value": round(top_cust_val, 2),
                 "currency": code,
                 "trend_sparkline": rev_sparkline[-3:],
+                "currency_breakdown": top_cust_breakdown,
             },
             "top_salesman": {
                 "salesman_id": top_sales_id,
@@ -476,6 +542,7 @@ class ExecutiveDashboardSelector:
                 "raw_value": round(top_sales_val, 2),
                 "currency": code,
                 "trend_sparkline": rev_sparkline[-3:],
+                "currency_breakdown": top_sales_breakdown,
             },
         }
 
@@ -493,37 +560,48 @@ class ExecutiveDashboardSelector:
 
         months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
         monthly_by_curr = defaultdict(lambda: [0.0] * 12)
-        converted_by_curr = defaultdict(float)
+        monthly_native_by_curr = defaultdict(lambda: [0.0] * 12)
+        rev_by_curr = cls._new_currency_buckets()
         total_converted = 0.0
 
         for c in comm_rows:
             src_curr = shp_curr_map.get(c.cr_shipment_id_id)
             src_code = cls._resolve_code(src_curr, ctx)
-            conv_amt = cls._convert_amount(c.cr_commission_recieved, src_curr, ctx)
-            converted_by_curr[src_code] += conv_amt
+            native_amt = float(c.cr_commission_recieved or 0.0)
+            conv_amt = cls._convert_amount(native_amt, src_curr, ctx)
+            cls._accumulate_currency(rev_by_curr, src_code, native_amt, conv_amt)
             total_converted += conv_amt
             if c.cr_date:
-                monthly_by_curr[src_code][c.cr_date.month - 1] += conv_amt
+                m_idx = c.cr_date.month - 1
+                monthly_by_curr[src_code][m_idx] += conv_amt
+                monthly_native_by_curr[src_code][m_idx] += native_amt
 
         currencies_series = [
-            {"currency": curr_code, "data": [round(v, 2) for v in vals]}
+            {
+                "currency": curr_code,
+                "currency_symbol": ctx["symbols"].get(curr_code, f"{curr_code} ").strip() or curr_code,
+                "data": [round(v, 2) for v in vals],
+                "native_data": [round(v, 2) for v in monthly_native_by_curr[curr_code]],
+            }
             for curr_code, vals in sorted(monthly_by_curr.items())
         ]
 
-        breakdown = []
-        for curr_code, conv_val in sorted(converted_by_curr.items(), key=lambda x: x[1], reverse=True):
-            pct = round((conv_val / total_converted) * 100, 1) if total_converted > 0 else 0.0
-            curr_sym = ctx["symbols"].get(curr_code, sym)
-            breakdown.append({
-                "currency": curr_code,
-                "percentage": pct,
-                "formatted_value": cls._format_compact(conv_val, curr_sym),
-                "raw_value": round(conv_val, 2),
-            })
+        full_breakdown = cls._build_currency_breakdown(rev_by_curr, total_converted, ctx)
+        breakdown = [
+            {
+                **item,
+                "percentage": item["share_pct"],
+                "formatted_value": item["converted_formatted"],
+                "raw_value": item["converted_raw"],
+            }
+            for item in full_breakdown
+        ]
 
         return {
             "business_type": "agency",
             "currency": target_code,
+            "currency_symbol": sym.strip() or target_code,
+            "currency_breakdown": full_breakdown,
             "revenue_trend_monthly": {
                 "months": months,
                 "currencies": currencies_series,
@@ -531,6 +609,7 @@ class ExecutiveDashboardSelector:
             "revenue_by_currency": {
                 "total_converted_formatted": cls._format_compact(total_converted, sym),
                 "total_converted_raw": round(total_converted, 2),
+                "currency": target_code,
                 "breakdown": breakdown,
             },
         }
@@ -540,6 +619,10 @@ class ExecutiveDashboardSelector:
     # ------------------------------------------------------------------ #
     @classmethod
     def get_department_performance(cls, filters):
+        ctx = cls._get_currency_context(filters.get("currency"))
+        sym = ctx["target_symbol"]
+        code = ctx["target_code"]
+
         cat_qs = TblProductCategory.objects.filter(cls._deleted_q())
         if filters.get("category_id"):
             cat_qs = cat_qs.filter(id=filters["category_id"])
@@ -548,29 +631,52 @@ class ExecutiveDashboardSelector:
         categories = []
         actual = []
         target = []
+        overall_curr_bucket = cls._new_currency_buckets()
+        overall_converted = 0.0
+        category_currency_breakdown = []
 
         if cats:
-            active_shp_ids = list(
-                TblShipmentHeader.objects.filter(cls._deleted_q(), s_type=1).values_list("id", flat=True)
-            )
+            active_shp_ids = list(cls._filtered_shipments(filters).values_list("id", flat=True))
+            shp_curr_map = cls._build_shipment_currency_map(active_shp_ids)
             for c in cats:
-                categories.append(c["cat_name"] or f"Category #{c['id']}")
+                cat_name = c["cat_name"] or f"Category #{c['id']}"
+                categories.append(cat_name)
                 ordered_qty = float(
                     TblOrderDetails.objects.filter(
                         category_id_id=c["id"],
                         agen_trad_po_id__deleted=False,
                     ).aggregate(tot=Coalesce(Sum("quantity"), Decimal("0.00")))["tot"]
                 )
-                shipped_qty = float(
+                sd_rows = list(
                     TblShipmentDetails.objects.filter(
                         sd_type=1,
                         sd_pid__in=active_shp_ids,
                         sd_order_detail_id__category_id_id=c["id"],
-                    ).aggregate(tot=Coalesce(Sum("sd_quantity"), Decimal("0.00")))["tot"]
+                    ).values("sd_pid", "sd_quantity", "sd_order_detail_id__price")
                 )
+                shipped_qty = sum(float(r["sd_quantity"] or 0.0) for r in sd_rows)
+                cat_bucket = cls._new_currency_buckets()
+                cat_converted = 0.0
+                for r in sd_rows:
+                    src_curr = shp_curr_map.get(r["sd_pid"])
+                    src_code = cls._resolve_code(src_curr, ctx)
+                    native_amt = float(r["sd_quantity"] or 0.0) * float(r["sd_order_detail_id__price"] or 0.0)
+                    conv_amt = cls._convert_amount(native_amt, src_curr, ctx)
+                    cat_converted += conv_amt
+                    overall_converted += conv_amt
+                    cls._accumulate_currency(cat_bucket, src_code, native_amt, conv_amt)
+                    cls._accumulate_currency(overall_curr_bucket, src_code, native_amt, conv_amt)
+
                 pct = round(min(100.0, (shipped_qty / ordered_qty) * 100), 1) if ordered_qty > 0 else 0.0
                 actual.append(pct)
                 target.append(100.0)
+                category_currency_breakdown.append({
+                    "category_id": c["id"],
+                    "category": cat_name,
+                    "shipped_value_raw": round(cat_converted, 2),
+                    "shipped_value_formatted": cls._format_compact(cat_converted, sym),
+                    "currency_breakdown": cls._build_currency_breakdown(cat_bucket, cat_converted, ctx),
+                })
         else:
             total_tasks = Task.objects.count()
             completed_tasks = Task.objects.filter(status="COMPLETED").count()
@@ -586,11 +692,15 @@ class ExecutiveDashboardSelector:
 
         return {
             "business_type": "agency",
+            "currency": code,
+            "currency_symbol": sym.strip() or code,
             "categories": categories,
             "series": [
                 {"name": "Target", "data": target},
                 {"name": "Actual", "data": actual},
             ],
+            "currency_breakdown": cls._build_currency_breakdown(overall_curr_bucket, overall_converted, ctx),
+            "category_currency_breakdown": category_currency_breakdown,
         }
 
     # ------------------------------------------------------------------ #
@@ -606,12 +716,19 @@ class ExecutiveDashboardSelector:
         shp_curr_map = cls._build_shipment_currency_map([c.cr_shipment_id_id for c in comm_rows if c.cr_shipment_id_id])
 
         salesman_map = defaultdict(lambda: {"name": "", "val": 0.0})
+        salesman_curr_buckets = defaultdict(cls._new_currency_buckets)
         customer_map = defaultdict(lambda: {"name": "", "val": 0.0})
+        customer_curr_buckets = defaultdict(cls._new_currency_buckets)
+        overall_curr_bucket = cls._new_currency_buckets()
         total_rev = 0.0
 
         for c in comm_rows:
-            amt = cls._convert_amount(c.cr_commission_recieved, shp_curr_map.get(c.cr_shipment_id_id), ctx)
+            src_curr = shp_curr_map.get(c.cr_shipment_id_id)
+            src_code = cls._resolve_code(src_curr, ctx)
+            native_amt = float(c.cr_commission_recieved or 0.0)
+            amt = cls._convert_amount(native_amt, src_curr, ctx)
             total_rev += amt
+            cls._accumulate_currency(overall_curr_bucket, src_code, native_amt, amt)
             shp = c.cr_shipment_id
             if shp:
                 if shp.s_sales_person:
@@ -619,10 +736,12 @@ class ExecutiveDashboardSelector:
                     sp_name = getattr(sp, "display_name", None) or f"{sp.first_name} {sp.last_name}".strip() or sp.username
                     salesman_map[sp.id]["name"] = sp_name
                     salesman_map[sp.id]["val"] += amt
+                    cls._accumulate_currency(salesman_curr_buckets[sp.id], src_code, native_amt, amt)
                 if shp.s_cust_sup:
                     cust = shp.s_cust_sup
                     customer_map[cust.id]["name"] = cust.com_displayname or cust.com_name or f"Customer #{cust.id}"
                     customer_map[cust.id]["val"] += amt
+                    cls._accumulate_currency(customer_curr_buckets[cust.id], src_code, native_amt, amt)
 
         top_salesmen = []
         for sp_id, info in sorted(salesman_map.items(), key=lambda x: x[1]["val"], reverse=True)[:5]:
@@ -632,7 +751,9 @@ class ExecutiveDashboardSelector:
                 "salesman_name": info["name"],
                 "revenue_formatted": cls._format_compact(val, sym),
                 "revenue_raw": round(val, 2),
+                "currency": code,
                 "share_pct": round((val / total_rev) * 100, 1) if total_rev > 0 else 0.0,
+                "currency_breakdown": cls._build_currency_breakdown(salesman_curr_buckets[sp_id], val, ctx),
             })
 
         top_customers = []
@@ -643,12 +764,16 @@ class ExecutiveDashboardSelector:
                 "customer_name": info["name"],
                 "revenue_formatted": cls._format_compact(val, sym),
                 "revenue_raw": round(val, 2),
+                "currency": code,
                 "share_pct": round((val / total_rev) * 100, 1) if total_rev > 0 else 0.0,
+                "currency_breakdown": cls._build_currency_breakdown(customer_curr_buckets[cust_id], val, ctx),
             })
 
         return {
             "business_type": "agency",
             "currency": code,
+            "currency_symbol": sym.strip() or code,
+            "currency_breakdown": cls._build_currency_breakdown(overall_curr_bucket, total_rev, ctx),
             "top_5_salesman": top_salesmen,
             "top_5_customers": top_customers,
         }

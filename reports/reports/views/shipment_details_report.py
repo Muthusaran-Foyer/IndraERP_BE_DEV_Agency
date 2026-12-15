@@ -301,7 +301,7 @@ class ShipmentDetailsReportAPIView(APIView):
 
     def apply_common_filters(self, queryset, filters, report_type="agency"):
         """
-        Apply common filters to Agency / Trading / Store reports.
+        Apply common filters to Agency reports.
         """
 
         salesperson = filters.get("salesperson")
@@ -378,11 +378,7 @@ class ShipmentDetailsReportAPIView(APIView):
 
         today = timezone.now().date()
 
-        date_field = (
-            "d_despatch_date"
-            if report_type == "store"
-            else "s_inv_date__date"
-        )
+        date_field = "s_inv_date__date"
 
         if duration == 1:
             start_date = today.replace(day=1)
@@ -484,18 +480,12 @@ class ShipmentDetailsReportAPIView(APIView):
         """
         Build hierarchy
 
-        Agency / Trading
+        Agency
 
         Salesperson
             Customer
                 Supplier
                     Shipment
-
-        Store
-
-        Salesperson
-            Customer
-                Dispatch
         """
 
         tree = []

@@ -21,7 +21,7 @@ class PendingScheduleForOrderDetailsReportAPI(APIView):
 
     @extend_schema(
         parameters=[
-            OpenApiParameter(name='order_type', type=OpenApiTypes.INT, required=True, description="1 = Agency, 2 = Trading, 3 = Store"),
+            OpenApiParameter(name='order_type', type=OpenApiTypes.INT, required=True, description="1 = Agency"),
             OpenApiParameter(name='duration', type=OpenApiTypes.INT, required=False, description="1 = This Month, 2 = Last Month, 3 = Last 3 Months, 4 = Last 6 Months, 5 = Last 9 Months, 6 = Last 1 Year, 7 = Custom Date"),
             OpenApiParameter(name='from_date', type=OpenApiTypes.STR, required=False, description="Required when duration = 7 (format: YYYY-MM-DD)"),
             OpenApiParameter(name='to_date', type=OpenApiTypes.STR, required=False, description="Required when duration = 7 (format: YYYY-MM-DD)"),
@@ -38,8 +38,8 @@ class PendingScheduleForOrderDetailsReportAPI(APIView):
             order_type = self._int_param(request, "order_type", required=False)
             if isinstance(order_type, Response):
                 return order_type
-            if order_type and order_type not in (1, 2, 3):
-                return Response({"Error": "order_type must be one of 1, 2, or 3."}, status=status.HTTP_400_BAD_REQUEST)
+            if order_type and order_type != 1:
+                return Response({"Error": "order_type must be 1 (Agency)."}, status=status.HTTP_400_BAD_REQUEST)
 
             duration = self._int_param(request, "duration")
             if isinstance(duration, Response):

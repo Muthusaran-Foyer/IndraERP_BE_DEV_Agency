@@ -270,7 +270,7 @@ class PendingShipmentDetailsReportAPIView(APIView):
         if customer:
             queryset = queryset.filter(sh_order_id__so_cutomer_id=customer)
 
-        if supplier and report_type != "store":
+        if supplier:
             queryset = queryset.filter(sh_order_id__so_supplier_id=supplier)
 
         if product:

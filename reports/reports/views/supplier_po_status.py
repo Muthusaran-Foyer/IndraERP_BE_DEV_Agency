@@ -201,7 +201,7 @@ class SupplierPOStatusReportAPIView(APIView):
         return rows
 
     # ─────────────────────────────────────────────────────────────────────────
-    # TRADING  (TblPurchaseorderheaderTrading)
+    # Duration filter helper
     # ─────────────────────────────────────────────────────────────────────────
     def _apply_duration(self, queryset, filters, date_field):
         duration = filters.get("duration")

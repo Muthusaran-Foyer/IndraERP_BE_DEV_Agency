@@ -31,7 +31,7 @@ class PendingScheduleForOrderDetailsReportAPI(APIView):
     """
     Pending Schedule For The Order Details Report API.
     Returns orders and items that do not have any schedule.
-    Supports combined order types if none is specified (Agency + Trading + Store).
+    Supports Agency order type (1).
 
     Filters (all optional):
         - type / order_type: 1=Agency (default: 1)
@@ -469,14 +469,8 @@ class PendingScheduleForOrderDetailsReportAPI(APIView):
                     "open_qty_amount": node.get("open_qty_amount", 0.0),
                     "order_qty_amount": node.get("order_qty_amount", 0.0),
                 }
-                # Initialize lists dynamically based on order_type parameter
-                if order_type == 1:
-                    customer_node["suppliers"] = []
-                elif order_type in (2, 3):
-                    customer_node["orders"] = []
-                else:
-                    customer_node["suppliers"] = []
-                    customer_node["orders"] = []
+                # Initialize lists dynamically for Agency
+                customer_node["suppliers"] = []
 
                 customers.append(customer_node)
                 customers_by_id[node["id"]] = customer_node

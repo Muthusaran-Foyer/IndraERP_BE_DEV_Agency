@@ -34,8 +34,7 @@ PARENT_HEADER_FIELDS = {
     'stock_adjustment_id', 'reconciliation_header_id', 'adjustment_header_id', 'yep_header_id',
     'supplier_key', 'po_order_reference', 'sh_order_id', 'so_quotation_id', 'q_enquiry_id',
     'q_catalog_id', 'otoi_shipment_id', 'pl_order_no', 'order_id', 'shipment_id',
-    'store_enquiry_id', 'store_customer_offer_id', 'agency_enquiry_id',
-    'agency_customer_offer_id', 'trading_enquiry_id', 'trading_customer_offer_id'
+    'agency_enquiry_id', 'agency_customer_offer_id'
 }
 
 

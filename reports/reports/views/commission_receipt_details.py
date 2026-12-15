@@ -244,29 +244,14 @@ class CommissionReceiptDetailsReportAPIView(APIView):
         if salesperson:
             if report_type == "agency":
                 queryset = queryset.filter(cr_shipment_id__s_sales_person_id=salesperson)
-            elif report_type == "trading":
-                queryset = queryset.filter(otoi_sales_person_id=salesperson)
-            elif report_type == "store":
-                queryset = queryset.filter(otmi_sales_person_id=salesperson)
 
         if customer:
             if report_type == "agency":
                 queryset = queryset.filter(cr_shipment_id__s_cust_sup_id=customer)
-            elif report_type == "trading":
-                queryset = queryset.filter(otoi_customer_id_id=customer)
-            elif report_type == "store":
-                queryset = queryset.filter(otmi_customer_id_id=customer)
 
         if supplier:
             if report_type == "agency":
                 queryset = queryset.filter(cr_shipment_id__s_supplier_id=supplier)
-            elif report_type == "trading":
-                queryset = queryset.filter(otoi_shipment_id__s_supplier_id=supplier)
-            elif report_type == "store":
-                despatch_ids = TblDespatchdetailsStore.objects.filter(
-                    dd_order_id__so_supplier_id_id=supplier
-                ).values_list('dd_pid_id', flat=True)
-                queryset = queryset.filter(otmi_despatch_i_ds_id__in=list(despatch_ids))
 
         queryset = self.apply_duration_filter(
             queryset=queryset,
@@ -289,10 +274,6 @@ class CommissionReceiptDetailsReportAPIView(APIView):
         
         if report_type == "agency":
             date_field = "cr_date__date"
-        elif report_type == "trading":
-            date_field = "otoi_invoice_date"
-        elif report_type == "store":
-            date_field = "otmi_invoice_date"
         else:
             return queryset
 
