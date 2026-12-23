@@ -7,7 +7,11 @@ from django.db import models
 class TblEnquirydetails(models.Model):
     # ed_id = models.DecimalField(db_column='ED_ID', max_digits=18, decimal_places=0)
     ed_pid = models.ForeignKey('TblEnquiryheader', on_delete=models.CASCADE, db_column='ED_PID', related_name='TblEnquiryheaderindetails')
-    ed_product_id = models.ForeignKey('configapp.TblProductMaster', on_delete=models.CASCADE, db_column='ED_ProductID', related_name='TblProductMasterindetails')
+    ed_product_id = models.ForeignKey('configapp.TblProductMaster', on_delete=models.CASCADE, db_column='ED_ProductID', related_name='TblProductMasterindetails', null=True, blank=True)
+    ed_product_type = models.CharField(db_column='ED_ProductType', max_length=30, default='regular', null=True, blank=True)
+    ed_product_name = models.CharField(db_column='ED_ProductName', max_length=255, null=True, blank=True)
+    ed_uom = models.CharField(db_column='ED_UOM', max_length=50, null=True, blank=True)
+    ed_package = models.CharField(db_column='ED_Package', max_length=100, null=True, blank=True)
     ed_quantity = models.DecimalField(db_column='ED_Quantity', max_digits=18, decimal_places=3)
     ed_description = models.TextField(db_column='ED_Description', null=True, blank=True)
     class Meta:

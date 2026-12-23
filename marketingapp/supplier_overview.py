@@ -107,12 +107,47 @@ class SupplierOverviewDetailsAPIView(APIView):
                 status=status.HTTP_404_NOT_FOUND
             )
 
-        # Get primary contact
-        contact = TblMasterCompanycontacts.objects.filter(com=supplier).first()
+        # Get contacts (primary + additional) and bank details
+        contacts_qs = TblMasterCompanycontacts.objects.filter(com=supplier).exclude(deleted=True).order_by("id")
+        contact = contacts_qs.first()
         primary_contact = f"{contact.first_name or ''} {contact.last_name or ''}".strip() if contact else ""
         designation = contact.job_title if contact else ""
         contact_phone = contact.mobile or contact.phone if contact else ""
         contact_email = contact.email if contact else ""
+
+        contacts_list = [
+            {
+                "id": c.id,
+                "title": (c.title or "").strip(),
+                "first_name": (c.first_name or "").strip(),
+                "last_name": (c.last_name or "").strip(),
+                "name": f"{c.first_name or ''} {c.last_name or ''}".strip() or "-",
+                "job_title": (c.job_title or "").strip(),
+                "phone": (c.phone or "").strip(),
+                "mobile": (c.mobile or "").strip(),
+                "fax": (c.fax or "").strip(),
+                "email": (c.email or "").strip(),
+                "remarks": (c.remarks or "").strip(),
+                "is_primary": idx == 0,
+            }
+            for idx, c in enumerate(contacts_qs)
+        ]
+
+        from configapp.models import TblMasterCompanybank
+        banks_qs = TblMasterCompanybank.objects.filter(b_pid=supplier).exclude(deleted=True).order_by("id")
+        bank_details = [
+            {
+                "id": b.id,
+                "b_name": (b.b_name or "").strip(),
+                "address": (b.address or "").strip(),
+                "b_account_no": (b.b_account_no or "").strip(),
+                "swift": (b.swift or "").strip(),
+                "blz": (b.blz or "").strip(),
+                "bic": (b.bic or "").strip(),
+                "iban": (b.iban or "").strip(),
+            }
+            for b in banks_qs
+        ]
 
         address_parts = [supplier.com_street, supplier.com_city, supplier.com_state, supplier.com_zip]
         address = ", ".join([p.strip() for p in address_parts if p])
@@ -127,12 +162,18 @@ class SupplierOverviewDetailsAPIView(APIView):
             "supplier_type": sup_type,
             "gst_no": supplier.com_ustid or "",
             "pan_no": supplier.tax_no or "",
-            "primary_contact": primary_contact or "Mr. Ramesh Kumar",
-            "designation": designation or "Sales Manager",
+            "primary_contact": primary_contact,
+            "designation": designation,
             "phone": contact_phone or supplier.com_phone or supplier.com_mobile or "",
             "email": contact_email or supplier.com_email or "",
-            "address": address or "India",
+            "website": supplier.com_web or "",
+            "country": supplier.com_country or "",
+            "credit_days": supplier.com_credit_days or 0,
+            "address": address or "",
             "status": "Active" if not supplier.deleted else "Inactive",
+            "processed_by": (lambda u: (f"{getattr(u, 'first_name', '') or ''} {getattr(u, 'last_name', '') or ''}".strip() if (u and getattr(u, 'last_name', '')) else (getattr(u, 'username', '') or '')))(supplier.created_by) if supplier.created_by else "",
+            "contacts": contacts_list,
+            "bank_details": bank_details,
             "attachments": [
                 {
                     "id": str(att.id),
@@ -501,7 +542,8 @@ class SupplierOverviewInteractionsAPIView(APIView):
             )
 
         timeline = self.get_timeline(supplier)
-        notes = self.get_notes(supplier)
+        from .overview_common import OverviewEngine
+        notes = OverviewEngine(supplier, 'supplier').notes()
         tasks = self.get_tasks(supplier)
 
         return Response(
@@ -518,14 +560,15 @@ class SupplierOverviewInteractionsAPIView(APIView):
     def get_username(self, user_val):
         if not user_val:
             return "System"
+        from .overview_common import full_name
         from django.contrib.auth import get_user_model
         User = get_user_model()
         if hasattr(user_val, 'username'):
-            return user_val.username
+            return full_name(user_val) or "System"
         try:
             u = User.objects.filter(id=int(user_val)).first()
             if u:
-                return u.username
+                return full_name(u) or "System"
         except (ValueError, TypeError):
             pass
         return "System"
@@ -574,9 +617,9 @@ class SupplierOverviewInteractionsAPIView(APIView):
             code = get_code(currency_id)
             converted = amount * rate
             if code == "INR":
-                return f"₹ {converted:,.2f}"
+                return f"â‚¹ {converted:,.2f}"
             else:
-                return f"{code} {amount:,.2f} (₹ {converted:,.2f})"
+                return f"{code} {amount:,.2f} (â‚¹ {converted:,.2f})"
 
         supplier_id = supplier.id
         po_currency_map = {o.so_code: o.so_cus_currency for o in TblMasterOrder.objects.filter(so_supplier_id_id=supplier_id, deleted=False) if o.so_code}
@@ -721,7 +764,7 @@ class SupplierOverviewInteractionsAPIView(APIView):
         
         if total_outstanding > 0:
             notes.append({
-                "content": f"Outstanding Balance Alert: Supplier outstanding balance is ₹ {total_outstanding:,.2f}.",
+                "content": f"Outstanding Balance Alert: Supplier outstanding balance is â‚¹ {total_outstanding:,.2f}.",
                 "author": "Finance System",
                 "date": "Today"
             })
@@ -743,7 +786,7 @@ class SupplierOverviewInteractionsAPIView(APIView):
 
         if total_overdue > 0:
             notes.append({
-                "content": f"Overdue Alert: Overdue amount is ₹ {total_overdue:,.2f} exceeding the {credit_days} credit days limit.",
+                "content": f"Overdue Alert: Overdue amount is â‚¹ {total_overdue:,.2f} exceeding the {credit_days} credit days limit.",
                 "author": "System Alert",
                 "date": "Today"
             })
@@ -866,16 +909,33 @@ class SupplierOverviewTreeHelper:
                 qs = qs[start_idx:end_idx]
 
             for o in qs:
+                from .overview_common import approval_status, full_name, money
                 details_qs = TblOrderDetails.objects.filter(agen_trad_po_id=o).select_related("product_id")
                 lines_count = details_qs.count()
                 summary_parts = []
+                items_list = []
                 total_amt = 0.0
+                curr_code, curr_sym = CurrencyConverter.get_code_and_symbol(o.so_cus_currency)
+                cur_ctx = CurrencyConverter.get_currency_context("INR")
                 for d in details_qs:
                     qty = float(d.quantity or 0.0)
                     price = float(d.price or 0.0)
-                    total_amt += qty * price
-                    if d.product_id and len(summary_parts) < 2:
-                        summary_parts.append(f"{d.product_id.p_name} ({qty:,.0f} {d.uom or ''})")
+                    line_amt = qty * price
+                    total_amt += line_amt
+                    p_name = (d.product_id.p_name if d.product_id else "") or d.order_description or d.customer_des or "-"
+                    items_list.append({
+                        "description": p_name,
+                        "qty": qty,
+                        "uom": d.uom or "",
+                        "unit": d.uom or "",
+                        "price": price,
+                        "price_formatted": money(price, curr_code, cur_ctx),
+                        "rate": money(price, curr_code, cur_ctx),
+                        "amount": round(line_amt, 2),
+                        "amount_formatted": money(line_amt, curr_code, cur_ctx),
+                    })
+                    if p_name != "-" and len(summary_parts) < 2:
+                        summary_parts.append(f"{p_name} ({qty:,.0f} {d.uom or ''})")
 
                 summary_text = " • ".join(summary_parts)
                 if lines_count > 0:
@@ -885,7 +945,6 @@ class SupplierOverviewTreeHelper:
                     Q(s_order_code=o.so_code) | Q(s_order_code=str(o.id)) | Q(s_schedules__sh_order_id=o)
                 ).exclude(deleted=True).distinct()
                 shipment_count = shipments_qs.count()
-                curr_code, curr_sym = CurrencyConverter.get_code_and_symbol(o.so_cus_currency)
 
                 pos_data.append({
                     "id": o.id,
@@ -897,10 +956,12 @@ class SupplierOverviewTreeHelper:
                     "due_date": cls.format_date(o.so_cus_po_date),
                     "item_summary": summary_text or "Agency Contract Order",
                     "line_items_count": lines_count or 1,
+                    "items": items_list,
                     "amount": round(total_amt, 2),
                     "currency": curr_code,
                     "currency_symbol": curr_sym,
-                    "status": o.approvalstatus or ("Confirmed" if o.so_approval == 1 else "Pending"),
+                    "status": approval_status(o),
+                    "processed_by": full_name(o.created_by) or full_name(o.so_sales_person_id),
                     "shipment_count": shipment_count
                 })
 
@@ -929,10 +990,15 @@ class SupplierOverviewTreeHelper:
             if shipment_id:
                 qs = qs.filter(pk=shipment_id)
 
-            for s in qs.order_by("-s_inv_date"):
+            for s in qs.select_related("forwarder", "s_mother_vessel_id", "created_by").order_by("-s_inv_date"):
+                from .overview_common import approval_status, full_name, resolve_carrier
                 dn_count = TblGeneratedebitnote.objects.filter(dn_shipment_id=s).exclude(deleted=True).count()
                 inv_count = dn_count + (1 if s.s_inv_no else 0)
-                carrier_info = f"BL: {s.s_bl_no}" if s.s_bl_no else "Agency Freight"
+                carrier_name = resolve_carrier(s)
+                carrier_info = carrier_name if carrier_name != "-" else (f"BL: {s.s_bl_no}" if s.s_bl_no else "-")
+                vehicle_info = f"Container: {s.s_container_no}" if getattr(s, 's_container_no', None) else ""
+                bl_part = f"BL: {s.s_bl_no}" if s.s_bl_no else ""
+                details = " • ".join(p for p in [carrier_name if carrier_name != "-" else "", bl_part, vehicle_info] if p) or "-"
                 curr_code, curr_sym = CurrencyConverter.get_shipment_currency(s, fallback_currency=order.so_cus_currency)
                 shipments_data.append({
                     "id": s.id,
@@ -942,12 +1008,14 @@ class SupplierOverviewTreeHelper:
                     "date": s.s_inv_date.strftime("%Y-%m-%d") if s.s_inv_date else "",
                     "formatted_date": cls.format_date(s.s_inv_date),
                     "carrier_info": carrier_info,
-                    "vehicle_info": f"Container: {s.s_container_no}" if getattr(s, 's_container_no', None) else "",
-                    "details": carrier_info,
+                    "carrier": carrier_name,
+                    "vehicle_info": vehicle_info,
+                    "details": details,
                     "amount": round(float(s.s_inv_amt or 0.0), 2),
                     "currency": curr_code,
                     "currency_symbol": curr_sym,
-                    "status": "Delivered" if s.s_status == 2 else "In Transit",
+                    "status": approval_status(s),
+                    "processed_by": full_name(s.created_by),
                     "invoice_count": inv_count
                 })
 
@@ -970,6 +1038,10 @@ class SupplierOverviewTreeHelper:
             if not shipment:
                 return invoices_data
 
+            from .overview_common import OverviewEngine, approval_status, full_name
+            paid_total = OverviewEngine.paid_map([shipment.id]).get(shipment.id, 0.0)
+            pay_count = TblCommissionrecieve.objects.filter(cr_shipment_id=shipment).filter(Q(deleted=False) | Q(deleted__isnull=True)).count()
+
             dns = TblGeneratedebitnote.objects.filter(dn_shipment_id=shipment).exclude(deleted=True)
             if invoice_id:
                 dns = dns.filter(pk=invoice_id)
@@ -989,8 +1061,9 @@ class SupplierOverviewTreeHelper:
                     "currency": dn_curr_code,
                     "currency_symbol": dn_curr_sym,
                     "details": f"Debit Note: {dn.dn_code or dn.id}",
-                    "status": dn.approvalstatus or "Approved",
-                    "payment_count": 1 if shipment.s_commission_recieved_status else 0
+                    "status": approval_status(dn),
+                    "processed_by": full_name(dn.created_by),
+                    "payment_count": pay_count
                 })
 
             if shipment.s_inv_no and (not invoice_id or invoice_id == shipment.id):
@@ -1009,8 +1082,9 @@ class SupplierOverviewTreeHelper:
                     "currency": shp_curr_code,
                     "currency_symbol": shp_curr_sym,
                     "details": f"Supplier Invoice: {shipment.s_inv_no}",
-                    "status": "Cleared",
-                    "payment_count": 1
+                    "status": OverviewEngine.invoice_status(shipment, amt, paid_total),
+                    "processed_by": full_name(shipment.created_by),
+                    "payment_count": pay_count
                 })
 
         return invoices_data
@@ -1037,23 +1111,25 @@ class SupplierOverviewTreeHelper:
             if not shipment:
                 return payments_data
 
-            if shipment.s_commission_recieved_status:
-                amt = float(shipment.c_inv_amt or shipment.s_inv_amt or 0.0)
-                pay_curr_code, pay_curr_sym = CurrencyConverter.get_shipment_currency(shipment)
+            from .overview_common import full_name
+            pay_curr_code, pay_curr_sym = CurrencyConverter.get_shipment_currency(shipment)
+            crs = TblCommissionrecieve.objects.filter(cr_shipment_id=shipment).filter(Q(deleted=False) | Q(deleted__isnull=True)).select_related("created_by").order_by("-cr_date")
+            for cr in crs:
                 payments_data.append({
-                    "id": shipment.id,
-                    "document_no": f"PAY-OUT-AG-{shipment.id}",
+                    "id": cr.id,
+                    "document_no": cr.cr_code or f"PAY-OUT-AG-{cr.id}",
                     "type": "Commission Disbursement",
                     "industry_type": "agency",
-                    "date": shipment.s_inv_date.strftime("%Y-%m-%d") if shipment.s_inv_date else "",
-                    "formatted_date": cls.format_date(shipment.s_inv_date),
+                    "date": cr.cr_date.strftime("%Y-%m-%d") if cr.cr_date else "",
+                    "formatted_date": cls.format_date(cr.cr_date),
                     "payment_mode": "Direct Credit",
-                    "reference_no": f"CR-{shipment.id}",
+                    "reference_no": cr.cr_code or "-",
                     "bank_name": "Agency Bank",
                     "details": "Commission Cleared",
-                    "amount": round(amt, 2),
+                    "amount": round(float(cr.cr_shipment_amount or cr.cr_commission_recieved or 0.0), 2),
                     "currency": pay_curr_code,
                     "currency_symbol": pay_curr_sym,
+                    "processed_by": full_name(cr.created_by),
                     "status": "Success"
                 })
 
@@ -1150,12 +1226,16 @@ class SupplierPOLifecycleTreeAPIView(APIView):
                 standalone_ships = []
                 # Agency direct inward shipments
                 if industry_type in ("all", "agency", "all industries", "", "1"):
-                    for s in TblShipmentHeader.objects.filter(s_supplier_id=supplier).exclude(deleted=True).distinct():
+                    for s in TblShipmentHeader.objects.filter(s_supplier_id=supplier).exclude(deleted=True).select_related("forwarder", "s_mother_vessel_id", "created_by").distinct():
                         if ("agency", s.id) not in attached_shipments and (not shipment_id or shipment_id == s.id):
+                            from .overview_common import approval_status, full_name, resolve_carrier
                             invoices = SupplierOverviewTreeHelper.get_invoices(s.id, "agency", invoice_id=invoice_id)
                             for inv in invoices:
                                 inv["payments"] = SupplierOverviewTreeHelper.get_payments(inv["id"], "agency")
-                            carrier_info = f"BL: {s.s_bl_no}" if s.s_bl_no else "Agency Freight"
+                            carrier_name = resolve_carrier(s)
+                            carrier_info = carrier_name if carrier_name != "-" else (f"BL: {s.s_bl_no}" if s.s_bl_no else "-")
+                            vehicle_info = f"Container: {s.s_container_no}" if getattr(s, 's_container_no', None) else ""
+                            bl_part = f"BL: {s.s_bl_no}" if s.s_bl_no else ""
                             shp_curr_code, shp_curr_sym = CurrencyConverter.get_shipment_currency(s)
                             standalone_ships.append({
                                 "id": s.id,
@@ -1165,12 +1245,14 @@ class SupplierPOLifecycleTreeAPIView(APIView):
                                 "date": s.s_inv_date.strftime("%Y-%m-%d") if s.s_inv_date else "",
                                 "formatted_date": SupplierOverviewTreeHelper.format_date(s.s_inv_date),
                                 "carrier_info": carrier_info,
-                                "vehicle_info": f"Container: {s.s_container_no}" if getattr(s, 's_container_no', None) else "",
-                                "details": carrier_info,
+                                "carrier": carrier_name,
+                                "vehicle_info": vehicle_info,
+                                "details": " • ".join(p for p in [carrier_name if carrier_name != "-" else "", bl_part, vehicle_info] if p) or "-",
                                 "amount": round(float(s.s_inv_amt or 0.0), 2),
                                 "currency": shp_curr_code,
                                 "currency_symbol": shp_curr_sym,
-                                "status": "Delivered" if s.s_status == 2 else "In Transit",
+                                "status": approval_status(s),
+                                "processed_by": full_name(s.created_by),
                                 "invoice_count": len(invoices),
                                 "invoices": invoices
                             })

@@ -445,7 +445,7 @@ def build_rfq_email_content(
     resolved_closing = closing_note.strip() if closing_note and closing_note.strip() else "We look forward to receiving your prompt quotation. For any technical questions, please feel free to reply directly to this email."
     resolved_regards = regards_text.strip() if regards_text and regards_text.strip() else "Best regards,"
     resolved_team = signature_team.strip() if signature_team and signature_team.strip() else "Purchasing & Sourcing Team"
-    resolved_company = signature_company.strip() if signature_company and signature_company.strip() else "Indra ERP System"
+    resolved_company = signature_company.strip() if signature_company and signature_company.strip() else "Eurotextiles"
 
     # Guidelines parsing
     guidelines_items = []

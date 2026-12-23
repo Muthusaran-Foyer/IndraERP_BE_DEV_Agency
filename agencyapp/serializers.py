@@ -447,7 +447,7 @@ class TblEnquirydetailsSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         representation = super().to_representation(instance)
-        representation['ed_product_id'] = represent_product(instance.ed_product_id)
+        representation['ed_product_id'] = represent_product(instance.ed_product_id) if instance.ed_product_id else None
         return representation
 
 class TblEnquirydetailsNestedSerializer(serializers.ModelSerializer):
@@ -460,7 +460,7 @@ class TblEnquirydetailsNestedSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         representation = super().to_representation(instance)
-        representation['ed_product_id'] = represent_product(instance.ed_product_id)
+        representation['ed_product_id'] = represent_product(instance.ed_product_id) if instance.ed_product_id else None
         return representation
 
 class TblEnquiryheaderSerializer(serializers.ModelSerializer):
@@ -1413,6 +1413,49 @@ def _sync_shipment_dn_comm_status(instance, representation):
     if s_dn_status and not representation.get('s_debit_note_approval_status'):
         representation['s_debit_note_approval_status'] = 1
 
+def _populate_shipment_order_fields(instance, representation, schedules, details=None):
+    order_objs = [sch.sh_order_id for sch in schedules if getattr(sch, 'sh_order_id', None)]
+
+    if not order_objs and details:
+        for d in details:
+            if getattr(d, 'sd_schedule_id', None) and getattr(d.sd_schedule_id, 'sh_order_id', None):
+                order_objs.append(d.sd_schedule_id.sh_order_id)
+            elif getattr(d, 'sd_order_detail_id', None) and getattr(d.sd_order_detail_id, 'agen_trad_po_id', None):
+                order_objs.append(d.sd_order_detail_id.agen_trad_po_id)
+
+    if not order_objs and getattr(instance, 's_order_code', None):
+        raw_codes = [c.strip() for c in str(instance.s_order_code).split(',') if c.strip()]
+        if raw_codes:
+            if len(raw_codes) == 1 and raw_codes[0].isdigit():
+                ord_match = TblMasterOrder.objects.filter(Q(id=int(raw_codes[0])) | Q(so_code=raw_codes[0])).first()
+                if ord_match:
+                    order_objs = [ord_match]
+            else:
+                order_objs = list(TblMasterOrder.objects.filter(so_code__in=raw_codes))
+
+    sup_po_nos = [str(sch.sh_supplier_po_no).strip() for sch in schedules if getattr(sch, 'sh_supplier_po_no', None)]
+    if not sup_po_nos and order_objs:
+        sup_po_nos = [
+            str(v).strip()
+            for v in TblSchedule.objects.filter(sh_order_id__in=order_objs)
+            .exclude(sh_supplier_po_no__isnull=True)
+            .exclude(sh_supplier_po_no='')
+            .values_list('sh_supplier_po_no', flat=True)
+            if v and str(v).strip()
+        ]
+
+    sup_sc_nos = [str(o.so_sup_scno).strip() for o in order_objs if getattr(o, 'so_sup_scno', None) and str(o.so_sup_scno).strip()]
+    cus_po_nos = [str(o.so_cus_pono).strip() for o in order_objs if getattr(o, 'so_cus_pono', None) and str(o.so_cus_pono).strip()]
+
+    representation['supplier_po_no'] = ", ".join(dict.fromkeys(sup_po_nos)) if sup_po_nos else None
+    representation['supplier_sc_no'] = ", ".join(dict.fromkeys(sup_sc_nos)) if sup_sc_nos else None
+    representation['customer_po_no'] = ", ".join(dict.fromkeys(cus_po_nos)) if cus_po_nos else None
+    representation['order_id'] = represent_master_order(order_objs[0]) if order_objs else None
+    representation['order_no'] = order_objs[0].so_code if order_objs else getattr(instance, 's_order_code', None)
+    representation['so_commision'] = float(order_objs[0].so_commision) if order_objs and getattr(order_objs[0], 'so_commision', None) is not None else None
+    representation['order_commission'] = representation['so_commision']
+
+
 class TblShipmentHeaderSerializer(serializers.ModelSerializer):
     TblShipmentDetails = TblShipmentDetailsSerializer(many=True, required=False)
 
@@ -1551,32 +1594,7 @@ class TblShipmentHeaderSerializer(serializers.ModelSerializer):
         representation['s_schedule_details'] = schedules_rep
         representation['s_schedules'] = schedules_rep
 
-        sup_po_nos = [str(sch.sh_supplier_po_no).strip() for sch in schedules if getattr(sch, 'sh_supplier_po_no', None)]
-        sup_sc_nos = [str(sch.sh_order_id.so_sup_scno).strip() for sch in schedules if getattr(sch, 'sh_order_id', None) and getattr(sch.sh_order_id, 'so_sup_scno', None)]
-        cus_po_nos = [str(sch.sh_order_id.so_cus_pono).strip() for sch in schedules if getattr(sch, 'sh_order_id', None) and getattr(sch.sh_order_id, 'so_cus_pono', None)]
-        order_objs = [sch.sh_order_id for sch in schedules if getattr(sch, 'sh_order_id', None)]
-
-        # Fallback for order_objs if schedules list didn't yield an order
-        if not order_objs and hasattr(instance, 'id'):
-            for d in details:
-                if getattr(d, 'sd_schedule_id', None) and getattr(d.sd_schedule_id, 'sh_order_id', None):
-                    order_objs.append(d.sd_schedule_id.sh_order_id)
-        if not order_objs and getattr(instance, 's_order_code', None):
-            s_ord_str = str(instance.s_order_code).strip()
-            if s_ord_str.isdigit():
-                ord_match = TblMasterOrder.objects.filter(Q(id=int(s_ord_str)) | Q(so_code=s_ord_str)).first()
-            else:
-                ord_match = TblMasterOrder.objects.filter(so_code=s_ord_str).first()
-            if ord_match:
-                order_objs = [ord_match]
-
-        representation['supplier_po_no'] = ", ".join(dict.fromkeys(sup_po_nos)) if sup_po_nos else None
-        representation['supplier_sc_no'] = ", ".join(dict.fromkeys(sup_sc_nos)) if sup_sc_nos else None
-        representation['customer_po_no'] = ", ".join(dict.fromkeys(cus_po_nos)) if cus_po_nos else None
-        representation['order_id'] = represent_master_order(order_objs[0]) if order_objs else None
-        representation['order_no'] = order_objs[0].so_code if order_objs else getattr(instance, 's_order_code', None)
-        representation['so_commision'] = float(order_objs[0].so_commision) if order_objs and getattr(order_objs[0], 'so_commision', None) is not None else None
-        representation['order_commission'] = representation['so_commision']
+        _populate_shipment_order_fields(instance, representation, schedules, details=details)
 
         representation['s_cust_sup'] = represent_company(instance.s_cust_sup)
         representation['s_supplier_id'] = represent_company(instance.s_supplier_id)
@@ -1632,16 +1650,8 @@ class TblShipmentHeaderAdditionalSerializer(serializers.ModelSerializer):
         representation['s_schedule_details'] = schedules_rep
         representation['s_schedules'] = schedules_rep
 
-        sup_po_nos = [str(sch.sh_supplier_po_no).strip() for sch in schedules if getattr(sch, 'sh_supplier_po_no', None)]
-        sup_sc_nos = [str(sch.sh_order_id.so_sup_scno).strip() for sch in schedules if getattr(sch, 'sh_order_id', None) and getattr(sch.sh_order_id, 'so_sup_scno', None)]
-        cus_po_nos = [str(sch.sh_order_id.so_cus_pono).strip() for sch in schedules if getattr(sch, 'sh_order_id', None) and getattr(sch.sh_order_id, 'so_cus_pono', None)]
-        order_objs = [sch.sh_order_id for sch in schedules if getattr(sch, 'sh_order_id', None)]
-
-        representation['supplier_po_no'] = ", ".join(dict.fromkeys(sup_po_nos)) if sup_po_nos else None
-        representation['supplier_sc_no'] = ", ".join(dict.fromkeys(sup_sc_nos)) if sup_sc_nos else None
-        representation['customer_po_no'] = ", ".join(dict.fromkeys(cus_po_nos)) if cus_po_nos else None
-        representation['order_id'] = represent_master_order(order_objs[0]) if order_objs else None
-        representation['order_no'] = order_objs[0].so_code if order_objs else getattr(instance, 's_order_code', None)
+        details = self.context.get('grouped_details', {}).get(instance.id, [])
+        _populate_shipment_order_fields(instance, representation, schedules, details=details)
 
         representation['s_cust_sup'] = represent_company(instance.s_cust_sup)
         representation['s_supplier_id'] = represent_company(instance.s_supplier_id)
@@ -2063,7 +2073,10 @@ class TblRfqAgencySerializer(serializers.ModelSerializer):
 
 class GenerateRfqAgencySerializer(serializers.Serializer):
     enquiry_id = serializers.IntegerField(required=True)
-    supplier_ids = serializers.ListField(child=serializers.IntegerField(), required=True)
+    supplier_ids = serializers.ListField(child=serializers.IntegerField(), required=False, default=list)
+    contact_ids = serializers.ListField(child=serializers.IntegerField(), required=False, default=list)
+    recipient_emails = serializers.ListField(child=serializers.CharField(), required=False, default=list)
+    email_subject = serializers.CharField(required=False, allow_blank=True, default='')
     remarks = serializers.CharField(required=False, allow_blank=True, default='')
     products_data = serializers.ListField(required=False, default=list)
     custom_html = serializers.CharField(required=False, allow_blank=True, default='')

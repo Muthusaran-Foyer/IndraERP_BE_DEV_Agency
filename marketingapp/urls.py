@@ -1,3 +1,4 @@
+from marketingapp.overview_common import (CustomerOverviewFinancialsV2APIView, SupplierOverviewFinancialsV2APIView, CustomerOverviewRecordsAPIView, SupplierOverviewRecordsAPIView, CustomerOverviewNotesAPIView, SupplierOverviewNotesAPIView)
 from django.urls import path
 from marketingapp.views import *
 from marketingapp.supplier_overview import (
@@ -79,7 +80,9 @@ urlpatterns = [
 
     path('UserQualifiedLeadsActivitiesCRUD/',UserQualifiedLeadsActivitiesCRUD.as_view()),
     path('supplier-overview/details/', SupplierOverviewDetailsAPIView.as_view(), name='supplier-overview-details'),
-    path('supplier-overview/financials/', SupplierOverviewFinancialsAPIView.as_view(), name='supplier-overview-financials'),
+    path('supplier-overview/financials/', SupplierOverviewFinancialsV2APIView.as_view(), name='supplier-overview-financials'),
+    path('supplier-overview/records/', SupplierOverviewRecordsAPIView.as_view(), name='supplier-overview-records'),
+    path('supplier-overview/notes/', SupplierOverviewNotesAPIView.as_view(), name='supplier-overview-notes'),
     path('supplier-overview/interactions/', SupplierOverviewInteractionsAPIView.as_view(), name='supplier-overview-interactions'),
     path('supplier-overview/tree-flow/', SupplierPOLifecycleTreeAPIView.as_view(), name='supplier-overview-tree-flow'),
     path('supplier-overview/po-search/', SupplierPOSearchAPIView.as_view(), name='supplier-overview-po-search'),
@@ -88,7 +91,9 @@ urlpatterns = [
     path('supplier-overview/shipment-invoices/', SupplierShipmentInvoicesListAPIView.as_view(), name='supplier-overview-shipment-invoices'),
     path('supplier-overview/invoice-payments/', SupplierInvoicePaymentsListAPIView.as_view(), name='supplier-overview-invoice-payments'),
     path('customer-overview/details/', CustomerOverviewDetailsAPIView.as_view(), name='customer-overview-details'),
-    path('customer-overview/financials/', CustomerOverviewFinancialsAPIView.as_view(), name='customer-overview-financials'),
+    path('customer-overview/financials/', CustomerOverviewFinancialsV2APIView.as_view(), name='customer-overview-financials'),
+    path('customer-overview/records/', CustomerOverviewRecordsAPIView.as_view(), name='customer-overview-records'),
+    path('customer-overview/notes/', CustomerOverviewNotesAPIView.as_view(), name='customer-overview-notes'),
     path('customer-overview/interactions/', CustomerOverviewInteractionsAPIView.as_view(), name='customer-overview-interactions'),
     path('customer-overview/tree-flow/', CustomerOrderLifecycleTreeAPIView.as_view(), name='customer-overview-tree-flow'),
     path('customer-overview/po-search/', CustomerPOSearchAPIView.as_view(), name='customer-overview-po-search'),

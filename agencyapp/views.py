@@ -4289,6 +4289,30 @@ class ShipmentOrderCommissionAPIView(APIView):
         except Exception as e:
             return Response({"Error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
+
+class TblShipmentHeaderCurrencyAPIView(APIView):
+    """Returns resolved currency code and ID for a shipment (debit note -> schedule order -> s_order_code)."""
+    authentication_classes = [JWTAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, shipment_id, *args, **kwargs):
+        shipment = get_object_or_404(app_models.TblShipmentHeader, pk=shipment_id)
+        from marketingapp.overview_cards import CurrencyConverter
+        fallback_curr = None
+        if shipment.s_order_code:
+            fallback_curr = (
+                app_models.TblMasterOrder.objects.filter(so_code=shipment.s_order_code)
+                .values_list('so_cus_currency', flat=True)
+                .first()
+            )
+        code, symbol = CurrencyConverter.get_shipment_currency(shipment, fallback_currency=fallback_curr)
+        return Response({
+            "shipment_id": shipment.id,
+            "currency_code": code,
+            "currency_symbol": symbol,
+        }, status=status.HTTP_200_OK)
+
+
 class TblShipmentHeaderAdditional(ListAPIView):
     authentication_classes = [JWTAuthentication]
     permission_classes = [IsAuthenticated]
@@ -4751,7 +4775,14 @@ class TblShipmentHeaderExport(APIView):
         to_val = data.get('to', '') or data.get('to_date', '')
         customer_id = data.get('customer_id', '') or data.get('customerId', '')
         supplier_id = data.get('supplier_id', '') or data.get('supplierId', '')
-        sales_person = data.get('sales_person', '') or data.get('salesPersonId', '')
+        sales_person = data.get('sales_person', '') or data.get('sales_person_id', '') or data.get('salesPersonId', '')
+        product_val = data.get('product', '') or data.get('product_id', '') or data.get('productId', '')
+        order_code_val = data.get('order_code', '') or data.get('order_no', '')
+        bl_no_val = data.get('bl_no', '')
+        invoice_no_val = data.get('invoice_no', '') or data.get('invoiceCode', '')
+        min_amt_val = data.get('min_amount', '')
+        max_amt_val = data.get('max_amount', '')
+        approvalstatus_val = data.get('approvalstatus', '') or data.get('approval_status', '')
         status_val = data.get('status', '')
         code_val = data.get('code', '')
         search = data.get('search', '')
@@ -4794,10 +4825,49 @@ class TblShipmentHeaderExport(APIView):
         if code_val:
             headers_qs = headers_qs.filter(Q(s_code__icontains=code_val) | Q(s_order_code__icontains=code_val))
 
-        if status_val and status_val.lower() != 'all':
+        if order_code_val:
             headers_qs = headers_qs.filter(
-                Q(approvalstatus__iexact=status_val) | Q(s_status=int(status_val) if status_val.isdigit() else -1)
+                Q(s_order_code__icontains=order_code_val) | Q(s_schedules__sh_order_id__so_code__icontains=order_code_val)
             )
+        if bl_no_val:
+            headers_qs = headers_qs.filter(s_bl_no__icontains=bl_no_val)
+        if invoice_no_val:
+            headers_qs = headers_qs.filter(s_inv_no__icontains=invoice_no_val)
+        if min_amt_val not in (None, ''):
+            try:
+                headers_qs = headers_qs.filter(s_inv_amt__gte=float(min_amt_val))
+            except (TypeError, ValueError):
+                pass
+        if max_amt_val not in (None, ''):
+            try:
+                headers_qs = headers_qs.filter(s_inv_amt__lte=float(max_amt_val))
+            except (TypeError, ValueError):
+                pass
+        if product_val and str(product_val).strip() != '':
+            p_ids = [p.strip() for p in str(product_val).split(',') if p.strip().isdigit()]
+            if p_ids:
+                headers_qs = headers_qs.filter(s_schedules__sh_product_id__in=p_ids)
+            else:
+                headers_qs = headers_qs.filter(
+                    Q(s_schedules__sh_product_id__p_name__icontains=str(product_val).strip())
+                    | Q(s_schedules__sh_product_id__p_code__icontains=str(product_val).strip())
+                )
+        if approvalstatus_val and str(approvalstatus_val).lower() != 'all':
+            ap_low = str(approvalstatus_val).strip().lower()
+            if ap_low in ('auto approved', 'auto_approved', 'autoapproval'):
+                headers_qs = headers_qs.filter(Q(approvalflow=False) | Q(approvalflow__isnull=True))
+            else:
+                headers_qs = headers_qs.filter(approvalflow=True, approvalstatus__iexact=approvalstatus_val)
+
+        if status_val and status_val.lower() != 'all':
+            if status_val.lower() == 'open':
+                headers_qs = headers_qs.exclude(s_status=2)
+            elif status_val.lower() == 'locked':
+                headers_qs = headers_qs.filter(s_status=2)
+            else:
+                headers_qs = headers_qs.filter(
+                    Q(approvalstatus__iexact=status_val) | Q(s_status=int(status_val) if status_val.isdigit() else -1)
+                )
 
         if search:
             headers_qs = headers_qs.filter(
@@ -4812,7 +4882,7 @@ class TblShipmentHeaderExport(APIView):
                 Q(s_container_no__icontains=search)
             )
 
-        headers_qs = headers_qs.order_by('-id')
+        headers_qs = headers_qs.distinct().order_by('-id')
         header_list = list(headers_qs)
         header_ids = [h.id for h in header_list]
         details_by_header = {}
@@ -8383,8 +8453,31 @@ class GenerateRfqAgencyView(APIView):
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
         enquiry_id = serializer.validated_data['enquiry_id']
-        supplier_ids = serializer.validated_data['supplier_ids']
+        supplier_ids = list(serializer.validated_data.get('supplier_ids') or [])
+        contact_ids = list(serializer.validated_data.get('contact_ids') or [])
+        custom_recipient_emails = [
+            str(e).strip()
+            for e in (serializer.validated_data.get('recipient_emails') or [])
+            if e and str(e).strip()
+        ]
+        custom_email_subject = str(serializer.validated_data.get('email_subject') or '').strip()
         remarks = serializer.validated_data.get('remarks', '')
+
+        if contact_ids:
+            contact_supplier_ids = list(
+                config_models.TblMasterCompanycontacts.objects
+                .filter(id__in=contact_ids)
+                .values_list('com_id', flat=True)
+            )
+            for sid in contact_supplier_ids:
+                if sid and sid not in supplier_ids:
+                    supplier_ids.append(sid)
+
+        if not supplier_ids:
+            return Response(
+                {"Error": "At least one supplier or contact person must be selected."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
         enquiry = get_object_or_404(app_models.TblEnquiryheader, pk=enquiry_id)
         if not is_record_eligible_for_dropdown(enquiry):
@@ -8409,10 +8502,10 @@ class GenerateRfqAgencyView(APIView):
         else:
             for d in enquiry.TblEnquiryheaderindetails.select_related('ed_product_id', 'ed_product_id__p_uom').all():
                 prod = d.ed_product_id
-                prod_name = getattr(prod, 'p_name', None) or getattr(prod, 'p_code', None) or d.ed_description or ""
+                prod_name = getattr(prod, 'p_name', None) or getattr(prod, 'p_code', None) or getattr(d, 'ed_product_name', None) or d.ed_description or ""
                 prod_code = getattr(prod, 'p_code', '') or ""
                 uom_obj = getattr(prod, 'p_uom', None) if prod else None
-                uom_val = getattr(uom_obj, 'uom_name', 'Mtrs') if uom_obj else 'Mtrs'
+                uom_val = (getattr(uom_obj, 'uom_name', None) if uom_obj else None) or getattr(d, 'ed_uom', None) or 'Mtrs'
                 products_data.append({
                     "product_id": prod.id if prod else None,
                     "product_code": prod_code,
@@ -8448,17 +8541,20 @@ class GenerateRfqAgencyView(APIView):
                 created_date=timezone.now()
             )
 
-            # Send email to supplier
+            # Send email to supplier / custom recipient emails
             email_sent = False
             try:
-                supplier_emails = []
-                if hasattr(supp_obj, 'com_email') and supp_obj.com_email:
-                    supplier_emails.append(supp_obj.com_email.strip())
-                contacts = config_models.TblMasterCompanycontacts.objects.filter(com=supp_obj, email__isnull=False)
-                for c in contacts:
-                    if c.email and c.email.strip():
-                        supplier_emails.append(c.email.strip())
-                supplier_emails = list(set([e for e in supplier_emails if e]))
+                if custom_recipient_emails:
+                    supplier_emails = list(dict.fromkeys(custom_recipient_emails))
+                else:
+                    supplier_emails = []
+                    if hasattr(supp_obj, 'com_email') and supp_obj.com_email:
+                        supplier_emails.append(supp_obj.com_email.strip())
+                    contacts = config_models.TblMasterCompanycontacts.objects.filter(com=supp_obj, email__isnull=False)
+                    for c in contacts:
+                        if c.email and c.email.strip():
+                            supplier_emails.append(c.email.strip())
+                    supplier_emails = list(set([e for e in supplier_emails if e]))
 
                 if supplier_emails:
                     from services.system_email_service import send_system_email, build_rfq_email_content
@@ -8478,6 +8574,8 @@ class GenerateRfqAgencyView(APIView):
                         signature_company=email_content.get('signature_company'),
                         custom_html=custom_html
                     )
+                    if custom_email_subject:
+                        subject = custom_email_subject
 
                     success, _ = send_system_email(
                         to_emails=supplier_emails,

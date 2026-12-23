@@ -18,86 +18,99 @@ def build_html_template(event_name, event_code):
 <html>
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{formatted_title}</title>
-    <style>
-        body {{ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f8; color: #333333; margin: 0; padding: 0; }}
-        .container {{ max-width: 600px; margin: 40px auto; background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05); }}
-        .header {{ background-color: #4f46e5; color: #ffffff; padding: 25px 30px; text-align: center; }}
-        .header h1 {{ margin: 0; font-size: 22px; font-weight: 600; }}
-        .header p {{ margin: 5px 0 0 0; font-size: 13px; opacity: 0.9; }}
-        .content {{ padding: 30px; }}
-        .intro {{ font-size: 15px; line-height: 1.5; margin-bottom: 20px; }}
-        .detail-table {{ width: 100%; border-collapse: collapse; margin: 20px 0; }}
-        .detail-table td {{ padding: 12px; border-bottom: 1px solid #eef2f6; font-size: 14px; }}
-        .detail-table td.label {{ font-weight: 600; color: #4b5563; width: 35%; background-color: #f9fafb; }}
-        .detail-table td.value {{ color: #1f2937; }}
-        .footer {{ background-color: #f9fafb; text-align: center; padding: 20px; font-size: 12px; color: #9ca3af; border-top: 1px solid #f3f4f6; }}
-        .badge {{ display: inline-block; padding: 4px 8px; background-color: #e0e7ff; color: #3730a3; border-radius: 4px; font-size: 12px; font-weight: 600; }}
-    </style>
 </head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>{formatted_title}</h1>
-            <p>Indra ERP Notification System</p>
-        </div>
-        <div class="content">
-            <p class="intro">Hello,</p>
-            <p class="intro">A new event <strong>{formatted_title}</strong> has been registered in the system. Details below:</p>
-            
-            <table class="detail-table">
-                <tr>
-                    <td class="label">Document Reference</td>
-                    <td class="value"><span class="badge">{{{{ document_reference|default:schedule_code|default:cr_code|default:rfq_code|default:e_code|default:q_code|default:so_code|default:s_code|default:sh_code|default:code|default:id }}}}</span></td>
+<body style="margin: 0; padding: 0; background-color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1e293b; -webkit-font-smoothing: antialiased;">
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f1f5f9; padding: 32px 16px;">
+    <tr>
+      <td align="center">
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 600px; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 25px -5px rgba(8, 118, 184, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.05); border: 1px solid #e2e8f0; text-align: left;">
+          <tr>
+            <td style="background: linear-gradient(135deg, #0876b8 0%, #1e40af 100%); padding: 28px 32px; color: #ffffff; text-align: center;">
+              <div style="display: inline-block; background-color: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.3); color: #ffffff; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.9px; padding: 4px 12px; border-radius: 20px; margin-bottom: 10px;">
+                Eurotextiles Notification
+              </div>
+              <h1 style="margin: 0 0 6px 0; font-size: 22px; font-weight: 700; letter-spacing: -0.3px; color: #ffffff;">{formatted_title}</h1>
+              <p style="margin: 0; font-size: 13px; color: #dbeafe;">Eurotextile Notification System</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 26px 32px 10px 32px;">
+              <p style="margin: 0 0 10px 0; font-size: 14px; line-height: 1.6; color: #334155;">Hello,</p>
+              <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #334155;">
+                A new <strong>{formatted_title}</strong> update has been registered in Eurotextiles. Details are summarized below:
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 14px 32px 24px 32px;">
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: separate; border-spacing: 0; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; font-size: 13px;">
+                <tr style="background-color: #f8fafc;">
+                  <td style="padding: 12px 16px; font-weight: 600; color: #64748b; width: 38%; border-bottom: 1px solid #e2e8f0;">Document Reference</td>
+                  <td style="padding: 12px 16px; font-weight: 700; color: #0f172a; border-bottom: 1px solid #e2e8f0;">
+                    <span style="display: inline-block; background-color: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 6px; font-family: monospace; font-size: 12px; font-weight: 700;">
+                      {{{{ document_reference|default:schedule_code|default:cr_code|default:rfq_code|default:e_code|default:q_code|default:so_code|default:s_code|default:sh_code|default:code|default:id }}}}
+                    </span>
+                  </td>
                 </tr>
                 <tr>
-                    <td class="label">Created By (Who)</td>
-                    <td class="value">{{{{ created_by_name|default:creator_email|default:"System User" }}}}</td>
+                  <td style="padding: 12px 16px; font-weight: 600; color: #64748b; border-bottom: 1px solid #e2e8f0;">Created By</td>
+                  <td style="padding: 12px 16px; font-weight: 600; color: #0f172a; border-bottom: 1px solid #e2e8f0;">{{{{ created_by_name|default:creator_email|default:"System User" }}}}</td>
                 </tr>
                 {{% if amount_received %}}
-                <tr>
-                    <td class="label">Amount Received</td>
-                    <td class="value"><strong style="color: #059669; font-size: 14px;">{{{{ amount_received }}}}</strong></td>
+                <tr style="background-color: #f8fafc;">
+                  <td style="padding: 12px 16px; font-weight: 600; color: #64748b; border-bottom: 1px solid #e2e8f0;">Amount Received</td>
+                  <td style="padding: 12px 16px; font-weight: 700; color: #059669; border-bottom: 1px solid #e2e8f0;">{{{{ amount_received }}}}</td>
                 </tr>
                 {{% endif %}}
                 {{% if commission_amount %}}
                 <tr>
-                    <td class="label">Commission Amount</td>
-                    <td class="value"><strong>{{{{ commission_amount }}}}</strong></td>
+                  <td style="padding: 12px 16px; font-weight: 600; color: #64748b; border-bottom: 1px solid #e2e8f0;">Commission Amount</td>
+                  <td style="padding: 12px 16px; font-weight: 700; color: #0f172a; border-bottom: 1px solid #e2e8f0;">{{{{ commission_amount }}}}</td>
                 </tr>
                 {{% endif %}}
                 {{% if total_value and not amount_received %}}
-                <tr>
-                    <td class="label">Total Value / Qty</td>
-                    <td class="value"><strong>{{{{ total_value }}}}</strong></td>
+                <tr style="background-color: #f8fafc;">
+                  <td style="padding: 12px 16px; font-weight: 600; color: #64748b; border-bottom: 1px solid #e2e8f0;">Total Value / Qty</td>
+                  <td style="padding: 12px 16px; font-weight: 700; color: #059669; border-bottom: 1px solid #e2e8f0;">{{{{ total_value }}}}</td>
                 </tr>
                 {{% endif %}}
                 {{% if customer_name or party_name or e_customer_id_name %}}
                 <tr>
-                    <td class="label">Customer / Party</td>
-                    <td class="value"><strong>{{{{ customer_name|default:party_name|default:e_customer_id_name }}}}</strong></td>
+                  <td style="padding: 12px 16px; font-weight: 600; color: #64748b; border-bottom: 1px solid #e2e8f0;">Customer / Party</td>
+                  <td style="padding: 12px 16px; font-weight: 600; color: #0f172a; border-bottom: 1px solid #e2e8f0;">{{{{ customer_name|default:party_name|default:e_customer_id_name }}}}</td>
                 </tr>
                 {{% endif %}}
                 {{% if shipment_code %}}
-                <tr>
-                    <td class="label">Shipment Reference</td>
-                    <td class="value"><span class="badge" style="background-color: #f1f5f9; color: #475569;">{{{{ shipment_code }}}}</span></td>
+                <tr style="background-color: #f8fafc;">
+                  <td style="padding: 12px 16px; font-weight: 600; color: #64748b; border-bottom: 1px solid #e2e8f0;">Shipment Reference</td>
+                  <td style="padding: 12px 16px; border-bottom: 1px solid #e2e8f0;"><span style="display: inline-block; background-color: #f1f5f9; color: #334155; padding: 3px 8px; border-radius: 6px; font-family: monospace; font-size: 12px;">{{{{ shipment_code }}}}</span></td>
                 </tr>
                 {{% endif %}}
                 {{% if sales_person_name %}}
                 <tr>
-                    <td class="label">Sales Person</td>
-                    <td class="value">{{{{ sales_person_name }}}}</td>
+                  <td style="padding: 12px 16px; font-weight: 600; color: #64748b;">Sales Person</td>
+                  <td style="padding: 12px 16px; color: #0f172a;">{{{{ sales_person_name }}}}</td>
                 </tr>
                 {{% endif %}}
-            </table>
-
-            <p class="intro">Please log in to the Indra ERP portal to inspect full record details.</p>
-        </div>
-        <div class="footer">
-            <p>This is an automated notification from Indra ERP. Please do not reply directly to this email.</p>
-        </div>
-    </div>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 0 32px 26px 32px;">
+              <p style="margin: 0; font-size: 13px; color: #64748b; line-height: 1.5;">Please log in to the Eurotextiles portal to inspect full record details.</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 18px 32px; text-align: center;">
+              <p style="margin: 0; font-size: 12px; color: #94a3b8;">This is an automated notification from <strong>Eurotextile Notification System</strong>. Please do not reply directly to this email.</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
 </body>
 </html>"""
     return html

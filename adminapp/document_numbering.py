@@ -91,6 +91,7 @@ DOCUMENT_CODE_MAP = {
     # 17. Organization & Setup
     "TblSalesOrganization": "Sales Organization",
     "TblCompanyDetails": "Company Details",
+    "TblMasterCompanydetails": "Company Details",
     "TblSystemsetup": "SystemSetUp",
     "TblMasterBank": "Bank",
     "TblBank": "Bank",
@@ -478,14 +479,15 @@ class DocumentNumberService:
                     logger.warning("No TblDocumentMaster record found for form_name '%s'", form_name)
                     return None
 
-            # Universal Prefix, Length, and Last/First Generated Sequence
+            # Universal Prefix, Length, and Last/First Generated Sequence (standard: 3-letter prefix + 7-digit numeric)
             prefix = (doc_master.autogen_prefix or "").strip()
-            total_length = getattr(doc_master, 'doc_length', None) or 9
+            total_length = getattr(doc_master, 'doc_length', None) or 10
             raw_start = str(doc_master.autogen_startno or "1").strip()
-            pad_width = max(len(raw_start) if raw_start.isdigit() else 1, total_length - len(prefix))
+            std_num_width = 7 if (len(prefix) == 3 and prefix.isalpha()) else 1
 
             import re
             last_no = getattr(doc_master, 'last_generated_no', None)
+            num_str = ""
 
             if last_no and str(last_no).strip():
                 raw_str = str(last_no).strip()
@@ -506,6 +508,13 @@ class DocumentNumberService:
                     next_num = int(raw_start)
                 except ValueError:
                     next_num = 1
+
+            pad_width = max(
+                std_num_width,
+                len(num_str) if num_str.isdigit() else 1,
+                len(raw_start) if raw_start.isdigit() else 1,
+                total_length - len(prefix),
+            )
 
             formatted_seq = f"{next_num:0{pad_width}d}"
             formatted_no = f"{prefix}{formatted_seq}"
@@ -562,11 +571,12 @@ class DocumentNumberService:
                 return None
 
         prefix = (doc_master.autogen_prefix or "").strip()
-        total_length = getattr(doc_master, 'doc_length', None) or 9
+        total_length = getattr(doc_master, 'doc_length', None) or 10
         raw_start = str(doc_master.autogen_startno or "1").strip()
-        pad_width = max(len(raw_start) if raw_start.isdigit() else 1, total_length - len(prefix))
+        std_num_width = 7 if (len(prefix) == 3 and prefix.isalpha()) else 1
 
         last_no = getattr(doc_master, 'last_generated_no', None)
+        num_str = ""
 
         if last_no and str(last_no).strip():
             raw_str = str(last_no).strip()
@@ -586,6 +596,13 @@ class DocumentNumberService:
                 next_num = int(raw_start)
             except ValueError:
                 next_num = 1
+
+        pad_width = max(
+            std_num_width,
+            len(num_str) if num_str.isdigit() else 1,
+            len(raw_start) if raw_start.isdigit() else 1,
+            total_length - len(prefix),
+        )
 
         formatted_seq = f"{next_num:0{pad_width}d}"
         formatted_no = f"{prefix}{formatted_seq}"
@@ -639,8 +656,9 @@ class DocumentNumberService:
                 return False
 
             prefix = (doc_master.autogen_prefix or "").strip()
-            total_length = getattr(doc_master, 'doc_length', None) or 9
-            pad_width = max(1, total_length - len(prefix))
+            total_length = getattr(doc_master, 'doc_length', None) or 10
+            std_num_width = 7 if (len(prefix) == 3 and prefix.isalpha()) else 1
+            pad_width = max(std_num_width, total_length - len(prefix))
 
             raw_code = str(code).strip()
             if prefix and raw_code.startswith(prefix):

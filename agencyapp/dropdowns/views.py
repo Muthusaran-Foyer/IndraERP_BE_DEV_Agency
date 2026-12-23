@@ -511,6 +511,51 @@ class TblMasterCompanycontactsDropdown(APIView):
             output = JSONRenderer().render({"Error": str(e)})
             return HttpResponse(output, content_type='application/json', status=status.HTTP_400_BAD_REQUEST)
 
+
+class SupplierContactDropdownAPIView(APIView):
+    """
+    Returns active supplier contact persons from TblMasterCompanycontacts along with their Supplier Name.
+    """
+    authentication_classes = [JWTAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, *args, **kwargs):
+        try:
+            queryset = (
+                config_models.TblMasterCompanycontacts.objects
+                .filter(
+                    Q(deleted=False) | Q(deleted__isnull=True),
+                    Q(com__deleted=False) | Q(com__deleted__isnull=True),
+                    com__cust_supp__in=[1, 2],
+                )
+                .select_related('com')
+                .order_by('first_name', 'last_name', 'com__com_name')
+            )
+
+            data = []
+            for obj in queryset:
+                contact_name = f"{(obj.first_name or '').strip()} {(obj.last_name or '').strip()}".strip() or f"Contact #{obj.id}"
+                supplier_name = (obj.com.com_name or obj.com.com_displayname or f"Supplier #{obj.com_id}").strip() if obj.com else ""
+                email = (obj.email or "").strip()
+                label = f"{contact_name} — {supplier_name}"
+                if email:
+                    label = f"{label} ({email})"
+                data.append({
+                    'value': str(obj.id),
+                    'contact_id': obj.id,
+                    'contact_name': contact_name,
+                    'supplier_id': obj.com_id,
+                    'supplier_name': supplier_name,
+                    'email': email,
+                    'job_title': (obj.job_title or "").strip(),
+                    'label': label,
+                })
+
+            return Response(data, status=status.HTTP_200_OK)
+        except Exception as e:
+            return Response({"Error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+
 class AuthUserDropdown(APIView):
     """
     Returns a lightweight user list for use in dropdowns.

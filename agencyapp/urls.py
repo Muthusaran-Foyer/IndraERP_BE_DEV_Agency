@@ -77,6 +77,7 @@ urlpatterns = [
     path('tblshipmentheader/<int:id>/', views.TblShipmentHeaderCRUD.as_view(), name='tblshipmentheader_crud_by_id'),
     path('tblshipmentheader/order-commission/', views.ShipmentOrderCommissionAPIView.as_view(), name='shipment_order_commission'),
     path('tblshipmentheader/order-commission/<int:shipment_id>/', views.ShipmentOrderCommissionAPIView.as_view(), name='shipment_order_commission_by_id'),
+    path('tblshipmentheader/currency/<int:shipment_id>/', views.TblShipmentHeaderCurrencyAPIView.as_view(), name='tblshipmentheader_currency'),
     path('shipment/order-commission/', views.ShipmentOrderCommissionAPIView.as_view(), name='shipment_order_commission_alias'),
     path('shipment/order-commission/<int:shipment_id>/', views.ShipmentOrderCommissionAPIView.as_view(), name='shipment_order_commission_alias_by_id'),
     path('tblshipmentheader/additional/', views.TblShipmentHeaderAdditional.as_view(), name='tblshipmentheader_additional'),

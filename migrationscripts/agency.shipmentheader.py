@@ -43,7 +43,8 @@ from agencyapp.models import (
 )
 
 from configapp.models import (
-    TblMasterCompanydetails
+    TblMasterCompanydetails,
+    TblForwarderTrackContainer,
 )
 
 User = get_user_model()
@@ -54,7 +55,53 @@ User = get_user_model()
 # ---------------------------------
 user_cache = User.objects.in_bulk()
 tblmastercompanydetails_cache = TblMasterCompanydetails.objects.in_bulk()
-existing_ids = set(TblShipmentHeader.objects.values_list('id', flat=True))
+existing_shipments_map = TblShipmentHeader.objects.in_bulk()
+existing_ids = set(existing_shipments_map.keys())
+
+forwarders_all = list(TblForwarderTrackContainer.objects.filter(Q_del := True) if False else TblForwarderTrackContainer.objects.all())
+forwarder_by_id = {f.id: f for f in forwarders_all}
+forwarder_by_code = {
+    (f.forwarder_code or "").strip().lower(): f
+    for f in forwarders_all if (f.forwarder_code or "").strip()
+}
+forwarder_by_name_sorted = sorted(
+    [
+        ((f.forwarder_name or "").strip().lower(), f)
+        for f in forwarders_all if (f.forwarder_name or "").strip()
+    ],
+    key=lambda x: len(x[0]),
+    reverse=True,
+)
+
+
+def resolve_forwarder(*raw_candidates):
+    """
+    Resolve a TblForwarderTrackContainer instance from ID, forwarder_code,
+    or substring match against forwarder_name (longest-first, e.g. 'MSC ROSA' -> MSC).
+    """
+    for raw in raw_candidates:
+        if raw in (None, "", 0, "0"):
+            continue
+        s = str(raw).strip()
+        if not s:
+            continue
+        # 1. Exact ID
+        if s.isdigit():
+            f = forwarder_by_id.get(int(s))
+            if f:
+                return f
+        s_low = s.lower()
+        # 2. Exact code
+        if s_low in forwarder_by_code:
+            return forwarder_by_code[s_low]
+        # 3. Exact or longest-first substring match on name/code
+        for name_low, f in forwarder_by_name_sorted:
+            if name_low == s_low or name_low in s_low or s_low in name_low:
+                return f
+        for code_low, f in forwarder_by_code.items():
+            if code_low and code_low in s_low:
+                return f
+    return None
 
 conn = pyodbc.connect(
     "DRIVER={ODBC Driver 18 for SQL Server};"
@@ -93,6 +140,9 @@ print(f"\nTotal MSSQL Rows : {total_records}")
 inserted = 0
 skipped = 0
 
+updated_existing = 0
+to_update_existing = []
+
 BATCH_SIZE = 5000
 with transaction.atomic():
     while True:
@@ -110,12 +160,35 @@ with transaction.atomic():
                     row_data["S_ID"]
                 )
 
+                mv_fk = resolve_forwarder(
+                    row_data.get("S_MotherVesselID"),
+                    row_data.get("S_MotherVessel"),
+                    row_data.get("S_FleederVessel"),
+                )
+                fwd_fk = resolve_forwarder(
+                    row_data.get("S_Forwarder"),
+                    row_data.get("S_MotherVessel"),
+                ) or mv_fk
+                auto_url = (
+                    (fwd_fk.tracking_url if fwd_fk and fwd_fk.tracking_url else None)
+                    or (mv_fk.tracking_url if mv_fk and mv_fk.tracking_url else None)
+                )
+
                 if shipment_id in existing_ids:
-
-                    print(
-                        f"Already Exists : {shipment_id}"
-                    )
-
+                    existing_obj = existing_shipments_map.get(shipment_id)
+                    if existing_obj:
+                        changed = False
+                        if not existing_obj.s_mother_vessel_id_id and mv_fk:
+                            existing_obj.s_mother_vessel_id = mv_fk
+                            changed = True
+                        if not existing_obj.forwarder_id and fwd_fk:
+                            existing_obj.forwarder = fwd_fk
+                            changed = True
+                        if not (existing_obj.forwarder_url or "").strip() and auto_url:
+                            existing_obj.forwarder_url = auto_url
+                            changed = True
+                        if changed:
+                            to_update_existing.append(existing_obj)
                     skipped += 1
                     continue
 
@@ -135,6 +208,8 @@ with transaction.atomic():
                     "created_by",
                     "last_updated_by",
                     "deleted_by",
+                    "forwarder",
+                    "s_mother_vessel_id",
                 ]
 
                 for field in TblShipmentHeader._meta.fields:
@@ -147,6 +222,11 @@ with transaction.atomic():
                     else:
                         if field.name == "deleted":
                             data["deleted"] = False
+
+                data["s_mother_vessel_id"] = mv_fk
+                data["forwarder"] = fwd_fk
+                if not (data.get("forwarder_url") or "").strip() and auto_url:
+                    data["forwarder_url"] = auto_url
 
                 # =====================================
                 # Customer
@@ -344,8 +424,17 @@ with transaction.atomic():
             except Exception as e:
                 skipped += len(objects)
                 print("Bulk Insert Error :", e)
+
+    if to_update_existing:
+        TblShipmentHeader.objects.bulk_update(
+            to_update_existing,
+            ["s_mother_vessel_id", "forwarder", "forwarder_url"],
+            batch_size=BATCH_SIZE,
+        )
+        updated_existing = len(to_update_existing)
 print("\n==========================")
 print(f"Inserted : {inserted}")
+print(f"Backfilled Existing : {updated_existing}")
 print(f"Skipped : {skipped}")
 print(
     f"Current Count : "

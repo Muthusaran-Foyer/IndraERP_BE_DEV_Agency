@@ -16,8 +16,8 @@ from .views.pending_schedule_details import PendingScheduleForOrderDetailsReport
 from .views.shipment_details_report import ShipmentDetailsReportAPIView
 
 from .views.shipment_report import ShipmentReportAPIView
-from .views.customer_open_order_status import CustomerOpenOrderStatusReportAPIView
-from .views.supplier_open_order_status import SupplierOpenOrderStatusReportAPIView
+from .views.customer_open_order_status import CustomerOpenOrderStatusReportAPIView, CustomerOpenOrderStatusDetailsAPIView
+from .views.supplier_open_order_status import SupplierOpenOrderStatusReportAPIView, SupplierOpenOrderStatusDetailsAPIView
 from .views.order_schedule_analytics import CustomerOrderScheduleAnalyticsAPIView
 
 urlpatterns = [
@@ -43,7 +43,9 @@ urlpatterns = [
     path('reports/pending-schedule-details/', PendingScheduleForOrderDetailsReportAPI.as_view(), name='pending-schedule-details-report'),
     path('reports/shipment-report/', ShipmentReportAPIView.as_view(), name='shipment-report'),
     path('reports/customer-open-order-status/', CustomerOpenOrderStatusReportAPIView.as_view(), name='customer-open-order-status-report'),
+    path('reports/customer-open-order-status/details/', CustomerOpenOrderStatusDetailsAPIView.as_view(), name='customer-open-order-status-details'),
     path('reports/supplier-open-order-status/', SupplierOpenOrderStatusReportAPIView.as_view(), name='supplier-open-order-status-report'),
+    path('reports/supplier-open-order-status/details/', SupplierOpenOrderStatusDetailsAPIView.as_view(), name='supplier-open-order-status-details'),
 
     # Customer Order Schedule Analytics
     path('reports/order-schedule-analytics/', CustomerOrderScheduleAnalyticsAPIView.as_view(), name='order-schedule-analytics'),

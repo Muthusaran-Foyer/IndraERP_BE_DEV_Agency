@@ -111,13 +111,6 @@ class TblSalesTargetSerializer(serializers.ModelSerializer):
 
 from mediaapp.serializers import MediaListSerializer
 
-class TblMasterCompanydetailsSerializer(serializers.ModelSerializer):
-    company_documents_detail = MediaListSerializer(source='company_document', many=True, read_only=True)
-
-    class Meta:
-        model = TblMasterCompanydetails
-        fields = '__all__'
-
 class TblMasterCompanycontactsSerializer(serializers.ModelSerializer):
     com_name = serializers.CharField(source='com.com_name', read_only=True)
     com_displayname = serializers.CharField(source='com.com_displayname', read_only=True)
@@ -130,6 +123,137 @@ class TblMasterCompanybankSerializer(serializers.ModelSerializer):
     class Meta:
         model = TblMasterCompanybank
         fields = '__all__'
+
+class TblMasterCompanydetailsSerializer(serializers.ModelSerializer):
+    company_documents_detail = MediaListSerializer(source='company_document', many=True, read_only=True)
+    contacts = serializers.SerializerMethodField()
+    banks = serializers.SerializerMethodField()
+
+    class Meta:
+        model = TblMasterCompanydetails
+        fields = '__all__'
+
+    def get_contacts(self, obj):
+        qs = obj.tbl_master_companycontacts_com_id_set.exclude(deleted=True).order_by('id')
+        return TblMasterCompanycontactsSerializer(qs, many=True).data
+
+    def get_banks(self, obj):
+        qs = obj.company_banks.exclude(deleted=True).order_by('id')
+        return TblMasterCompanybankSerializer(qs, many=True).data
+
+    def _save_contacts(self, company, raw_contacts, sync_existing=False):
+        if not isinstance(raw_contacts, list):
+            return
+        existing_map = {
+            c.id: c
+            for c in TblMasterCompanycontacts.objects.filter(com=company).exclude(deleted=True)
+        }
+        keep_ids = set()
+        for item in raw_contacts:
+            if not isinstance(item, dict):
+                continue
+            first_name = str(item.get('first_name') or '').strip()
+            last_name = str(item.get('last_name') or '').strip()
+            email = str(item.get('email') or '').strip()
+            phone = str(item.get('phone') or '').strip()
+            mobile = str(item.get('mobile') or '').strip()
+            if not any([first_name, last_name, email, phone, mobile]):
+                continue
+
+            fields = {
+                'title': (item.get('title') or '').strip() or None,
+                'first_name': first_name,
+                'last_name': last_name,
+                'job_title': (item.get('job_title') or '').strip() or None,
+                'phone': phone or None,
+                'fax': (item.get('fax') or '').strip() or None,
+                'mobile': mobile or None,
+                'email': email or None,
+                'remarks': (item.get('remarks') or '').strip() or None,
+                'deleted': False,
+            }
+            raw_id = item.get('id')
+            is_new = bool(item.get('isNew'))
+            obj_id = int(raw_id) if (not is_new and raw_id is not None and str(raw_id).isdigit()) else None
+            if sync_existing and obj_id and obj_id in existing_map:
+                c_obj = existing_map[obj_id]
+                for k, v in fields.items():
+                    setattr(c_obj, k, v)
+                c_obj.save()
+                keep_ids.add(c_obj.id)
+            else:
+                c_obj = TblMasterCompanycontacts.objects.create(com=company, **fields)
+                keep_ids.add(c_obj.id)
+
+        if sync_existing:
+            for cid, c_obj in existing_map.items():
+                if cid not in keep_ids:
+                    c_obj.deleted = True
+                    c_obj.save(update_fields=['deleted'])
+
+    def _save_banks(self, company, raw_banks, sync_existing=False):
+        if not isinstance(raw_banks, list):
+            return
+        existing_map = {
+            b.id: b
+            for b in TblMasterCompanybank.objects.filter(b_pid=company).exclude(deleted=True)
+        }
+        keep_ids = set()
+        for item in raw_banks:
+            if not isinstance(item, dict):
+                continue
+            b_name = str(item.get('b_name') or '').strip()
+            address = str(item.get('address') or '').strip()
+            b_account_no = str(item.get('b_account_no') or '').strip()
+            swift = str(item.get('swift') or '').strip()
+            blz = str(item.get('blz') or '').strip()
+            bic = str(item.get('bic') or '').strip()
+            iban = str(item.get('iban') or '').strip()
+            if not any([b_name, address, b_account_no, swift, blz, bic, iban]):
+                continue
+
+            fields = {
+                'b_name': b_name,
+                'address': address,
+                'b_account_no': b_account_no,
+                'swift': swift or None,
+                'blz': blz or None,
+                'bic': bic or None,
+                'iban': iban or None,
+                'deleted': False,
+            }
+            raw_id = item.get('id')
+            is_new = bool(item.get('isNew'))
+            obj_id = int(raw_id) if (not is_new and raw_id is not None and str(raw_id).isdigit()) else None
+            if sync_existing and obj_id and obj_id in existing_map:
+                b_obj = existing_map[obj_id]
+                for k, v in fields.items():
+                    setattr(b_obj, k, v)
+                b_obj.save()
+                keep_ids.add(b_obj.id)
+            else:
+                b_obj = TblMasterCompanybank.objects.create(b_pid=company, **fields)
+                keep_ids.add(b_obj.id)
+
+        if sync_existing:
+            for bid, b_obj in existing_map.items():
+                if bid not in keep_ids:
+                    b_obj.deleted = True
+                    b_obj.save(update_fields=['deleted'])
+
+    def create(self, validated_data):
+        company = super().create(validated_data)
+        self._save_contacts(company, self.initial_data.get('contacts'), sync_existing=False)
+        self._save_banks(company, self.initial_data.get('banks'), sync_existing=False)
+        return company
+
+    def update(self, instance, validated_data):
+        company = super().update(instance, validated_data)
+        if 'contacts' in self.initial_data:
+            self._save_contacts(company, self.initial_data.get('contacts'), sync_existing=True)
+        if 'banks' in self.initial_data:
+            self._save_banks(company, self.initial_data.get('banks'), sync_existing=True)
+        return company
 
 class TblMasterCommSerializer(serializers.ModelSerializer):
     class Meta:

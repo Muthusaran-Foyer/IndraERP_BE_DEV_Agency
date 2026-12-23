@@ -305,3 +305,21 @@ class UserQualifiedLeadsActivities(models.Model):
     Updated_Date = models.DateTimeField(db_column='UPDATED_DATE', null=True, blank=True)
     class Meta:
         db_table ='UserQualifiedLeadsActivities'
+
+class AccountNote(models.Model):
+    """Persistent free-text note attached to a customer / supplier account (company master)."""
+    ROLE_CHOICES = [('customer', 'Customer'), ('supplier', 'Supplier')]
+    account = models.ForeignKey('configapp.TblMasterCompanydetails', on_delete=models.CASCADE, related_name='account_notes')
+    role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='customer')
+    content = models.TextField()
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    created_date = models.DateTimeField(default=timezone.now)
+    deleted = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = 'AccountNote'
+        ordering = ['-created_date', '-id']
+
+
+# Alias matching CustomerAccountNote naming convention (same underlying table)
+CustomerAccountNote = AccountNote

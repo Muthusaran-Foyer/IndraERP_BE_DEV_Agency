@@ -256,19 +256,26 @@ SIMPLE_JWT = {
 }
 
 # Caching Configuration
+_explicit_redis_url = env('REDIS_URL', default='').strip()
+_use_redis = bool(_explicit_redis_url) or not DEBUG
+
 try:
+    if not _use_redis:
+        raise ImportError("Using LocMemCache in DEBUG mode without explicit REDIS_URL")
     import redis
     import django_redis
 
     CACHES = {
         'default': {
             'BACKEND': 'django_redis.cache.RedisCache',
-            'LOCATION': env('REDIS_URL', default='redis://69.197.178.115:6379/1'),
+            'LOCATION': _explicit_redis_url or 'redis://69.197.178.115:6379/1',
             'KEY_PREFIX': env('CACHE_KEY_PREFIX', default='indra_live'),
             'TIMEOUT': env.int('CACHE_TIMEOUT', default=300),
             'OPTIONS': {
                 'CLIENT_CLASS': 'django_redis.client.DefaultClient',
                 'IGNORE_EXCEPTIONS': True,
+                'SOCKET_CONNECT_TIMEOUT': 1,
+                'SOCKET_TIMEOUT': 1,
             }
         }
     }

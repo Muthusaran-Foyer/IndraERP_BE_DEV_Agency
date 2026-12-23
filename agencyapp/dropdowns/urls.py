@@ -11,6 +11,7 @@ urlpatterns = [
     path('agency/company/supplier-dropdown/', views.SupplierDropdownAPIView.as_view(), name='agency_supplier_company_dropdown'),
     path('dropdown/company/', views.TblMasterCompanydetailsDropdown.as_view(), name='tblmastercompanydetails_dropdown'),
     path('dropdown/contacts/', views.TblMasterCompanycontactsDropdown.as_view(), name='tblmastercompanycontacts_dropdown'),
+    path('dropdown/supplier-contacts/', views.SupplierContactDropdownAPIView.as_view(), name='supplier_contact_dropdown'),
     path('dropdown/users/', views.AuthUserDropdown.as_view(), name='auth_user_dropdown'),
     path('dropdown/products/', views.TblProductMasterDropdown.as_view(), name='tblproductmaster_dropdown'),
     path('dropdown/product-catalogue/', views.TblProductcatalogMasterDropdown.as_view(), name='tblproductcatalogmaster_dropdown'),

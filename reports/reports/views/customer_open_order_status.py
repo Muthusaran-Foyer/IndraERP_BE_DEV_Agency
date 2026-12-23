@@ -1,75 +1,61 @@
 from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from drf_spectacular.utils import extend_schema
-from ..serializers.open_order_status_serializer import (
-    OpenOrderStatusReportRequestSerializer,
-    OpenOrderStatusReportResponseSerializer
-)
-from ..services.open_order_status_service import OpenOrderStatusService, InvalidPayloadError
+from ..services.open_order_drilldown import get_open_order_summary, get_open_order_details
+
+
+def _merge_params(request):
+    params = {}
+    if isinstance(getattr(request, "data", None), dict):
+        params.update(request.data)
+    q = getattr(request, "query_params", getattr(request, "GET", {}))
+    for k, v in q.items():
+        if k not in params or params[k] in (None, ""):
+            params[k] = v
+    return params
+
 
 class CustomerOpenOrderStatusReportAPIView(APIView):
-    """
-    API View to generate Customer Open Order Status Report for Agency business type.
-    Payload parameters:
-    - duration (Optional): "1" (this month), "2" (last month), "3" (last 3 months), "7" (custom)
-    - from_date / start_date & to_date / end_date: YYYY-MM-DD format (required for custom date)
-    - customer_id / customer_name (Optional)
-    - business_type (Optional): "agency" (default: "agency")
-    - order_status (Optional): "OPEN" (default), "CLOSED", or "ALL"
-    """
+    """API 1: Customer Open Order Status summary list (Sales Order x Product)."""
     authentication_classes = []
     permission_classes = []
 
-    @extend_schema(
-        request=OpenOrderStatusReportRequestSerializer,
-        responses={200: OpenOrderStatusReportResponseSerializer},
-        description="Customer Open Order Status Report with Main Summary and Sub Hierarchy (PO -> Schedule -> Shipment -> Invoice -> Payment)"
-    )
     def get(self, request, *args, **kwargs):
-        return self.post(request, *args, **kwargs)
+        return self._handle(request)
 
     def post(self, request, *args, **kwargs):
+        return self._handle(request)
+
+    def _handle(self, request):
         try:
-            payload = {}
-            if isinstance(getattr(request, 'data', None), dict):
-                payload.update(request.data)
-            params = getattr(request, 'query_params', getattr(request, 'GET', {}))
-            for k, v in params.items():
-                if k not in payload or payload[k] in (None, ""):
-                    payload[k] = v
-
-            serializer = OpenOrderStatusReportRequestSerializer(data=payload)
-            if not serializer.is_valid():
-                return Response(
-                    {
-                        "success": False,
-                        "message": "Validation failed",
-                        "errors": serializer.errors
-                    },
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-
-            service = OpenOrderStatusService()
-            report_data = service.get_open_order_status_report(
-                serializer.validated_data,
-                report_perspective="customer"
-            )
-            return Response(report_data, status=status.HTTP_200_OK)
-
-        except InvalidPayloadError as e:
-            return Response(
-                {
-                    "success": False,
-                    "message": str(e)
-                },
-                status=status.HTTP_400_BAD_REQUEST
-            )
+            result = get_open_order_summary(_merge_params(request), perspective="customer")
+            return Response(result, status=status.HTTP_200_OK)
         except Exception as ex:
             return Response(
-                {
-                    "success": False,
-                    "message": f"An error occurred while generating customer open order status report: {str(ex)}"
-                },
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+                {"success": False, "message": f"Failed to load customer open order status: {ex}"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+
+class CustomerOpenOrderStatusDetailsAPIView(APIView):
+    """API 2: Lazy-loaded schedule-level drilldown for a Sales Order + Product."""
+    authentication_classes = []
+    permission_classes = []
+
+    def get(self, request, *args, **kwargs):
+        return self._handle(request)
+
+    def post(self, request, *args, **kwargs):
+        return self._handle(request)
+
+    def _handle(self, request):
+        try:
+            result = get_open_order_details(_merge_params(request))
+            return Response(result, status=status.HTTP_200_OK)
+        except ValueError as e:
+            return Response({"success": False, "message": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as ex:
+            return Response(
+                {"success": False, "message": f"Failed to load schedule details: {ex}"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )

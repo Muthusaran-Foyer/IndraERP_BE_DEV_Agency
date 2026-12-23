@@ -701,17 +701,24 @@ class TblMasterCompanydetailsAdditional(ListAPIView):
     serializer_class = app_serializers.TblMasterCompanydetailsAdditionalSerializer
 
     @extend_schema(
-        parameters=[OpenApiParameter(name='page', type=OpenApiTypes.STR, required=False, description="Page number for pagination")],
+        parameters=[
+            OpenApiParameter(name='page', type=OpenApiTypes.STR, required=False, description="Page number for pagination"),
+            OpenApiParameter(name='cust_supp', type=OpenApiTypes.STR, required=False, description="Filter by account type: 0=Customer, 1=Supplier, 2=Both"),
+        ],
         responses={200: app_serializers.TblMasterCompanydetailsAdditionalSerializer(many=True)}
     )
     def get(self, request, *args, **kwargs):
         try:
             page = request.query_params.get('page', '1')
-            cache_key = f"tblmastercompanydetails_additional_page_{page}"
+            page_size = request.query_params.get('page_size', '10')
+            cust_supp = str(request.query_params.get('cust_supp', '') or '').strip()
+            cache_key = f"tblmastercompanydetails_additional_page_{page}_ps_{page_size}_type_{cust_supp or 'all'}"
             cached_data = cache.get(cache_key)
             if cached_data: return HttpResponse(cached_data, content_type='application/json', status=status.HTTP_200_OK)
 
             queryset = self.get_queryset()
+            if cust_supp in ('0', '1', '2'):
+                queryset = queryset.filter(cust_supp=int(cust_supp))
             paginated_queryset = self.paginate_queryset(queryset)
             if paginated_queryset is not None:
                 serialize = self.get_serializer(paginated_queryset, many=True)
@@ -737,18 +744,43 @@ class TblMasterCompanydetailsSearch(ListAPIView):
     queryset = app_models.TblMasterCompanydetails.objects.all()
     serializer_class = app_serializers.TblMasterCompanydetailsSerializer
     @extend_schema(
-        parameters=[OpenApiParameter(name='search', type=OpenApiTypes.STR, required=False)],
+        parameters=[
+            OpenApiParameter(name='search', type=OpenApiTypes.STR, required=False),
+            OpenApiParameter(name='cust_supp', type=OpenApiTypes.STR, required=False, description="Filter by account type: 0=Customer, 1=Supplier, 2=Both"),
+            OpenApiParameter(name='page', type=OpenApiTypes.STR, required=False),
+        ],
         responses={200: app_serializers.TblMasterCompanydetailsSerializer(many=True)}
     )
     def get(self, request, *args, **kwargs):
         try:
             data = request.query_params
             search = data.get('search', '')
-            cache_key = f"tblmastercompanydetails_search_{search}"
+            cust_supp = str(data.get('cust_supp', '') or '').strip()
+            page = data.get('page', '1')
+            page_size = data.get('page_size', '10')
+            cache_key = f"tblmastercompanydetails_search_{search}_type_{cust_supp or 'all'}_page_{page}_ps_{page_size}"
             cached_data = cache.get(cache_key)
             if cached_data: return HttpResponse(cached_data, content_type='application/json', status=status.HTTP_200_OK)
 
-            module = list(app_models.TblMasterCompanydetails.objects.filter(Q(com_name__icontains=search) | Q(com_displayname__icontains=search) | Q(com_street__icontains=search)).order_by('-id')[:1000])
+            qs = app_models.TblMasterCompanydetails.objects.filter(
+                Q(com_name__icontains=search)
+                | Q(com_displayname__icontains=search)
+                | Q(com_code__icontains=search)
+                | Q(com_email__icontains=search)
+                | Q(com_street__icontains=search)
+            ).order_by('-id')
+            if cust_supp in ('0', '1', '2'):
+                qs = qs.filter(cust_supp=int(cust_supp))
+
+            paginated_qs = self.paginate_queryset(qs)
+            if paginated_qs is not None:
+                serialize = app_serializers.TblMasterCompanydetailsSerializer(paginated_qs, many=True)
+                response = self.get_paginated_response(serialize.data)
+                output = JSONRenderer().render(response.data)
+                cache.set(cache_key, output, 3600)
+                return HttpResponse(output, content_type='application/json', status=status.HTTP_200_OK)
+
+            module = list(qs[:1000])
             serialize = app_serializers.TblMasterCompanydetailsSerializer(module, many=True)
             output = JSONRenderer().render(serialize.data)
             cache.set(cache_key, output, 3600)
@@ -777,12 +809,15 @@ class TblMasterCompanydetailsFilter(ListAPIView):
             data = request.query_params
             from_val = data.get('from', '')
             to_val = data.get('to', '')
-            cache_key = f"tblmastercompanydetails_filter_{from_val}_{to_val}"
+            cust_supp = str(data.get('cust_supp', '') or '').strip()
+            cache_key = f"tblmastercompanydetails_filter_{from_val}_{to_val}_type_{cust_supp or 'all'}"
             cached_data = cache.get(cache_key)
             if cached_data: return HttpResponse(cached_data, content_type='application/json', status=status.HTTP_200_OK)
 
             qs = app_models.TblMasterCompanydetails.objects.all().order_by('-id')
             if from_val and to_val: qs = qs.filter(Q(created_date__range=[from_val, to_val]))
+            if cust_supp in ('0', '1', '2'):
+                qs = qs.filter(cust_supp=int(cust_supp))
             module = list(qs[:1000])
             serialize = app_serializers.TblMasterCompanydetailsSerializer(module, many=True)
             output = JSONRenderer().render(serialize.data)
