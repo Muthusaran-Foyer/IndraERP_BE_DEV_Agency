@@ -1809,9 +1809,9 @@ class SupplierOfferDropdownAPIView(APIView):
     """
     Returns dropdown list of Supplier Offers (TblOffersMaster) filtered by supplier_id (optional),
     module_type ('Agency' - default 'Agency'), and approval eligibility:
-      - approvalflow = false (or null): eligible unless status is PENDING, REJECTED, CANCELLED
+      - approvalflow = false (or null): eligible unless status is REJECTED or CANCELLED
       - approvalflow = true: eligible only if approvalstatus == 'APPROVED'
-      - never shows PENDING, REJECTED, CANCELLED
+      - when approvalflow = true, never shows PENDING, REJECTED, CANCELLED
     """
     authentication_classes = [JWTAuthentication]
     permission_classes = [IsAuthenticated]
