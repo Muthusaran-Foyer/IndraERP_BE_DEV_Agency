@@ -24,6 +24,7 @@ from django.utils import timezone
 logger = logging.getLogger(__name__)
 
 from .models import Role, Menu, RolePermission, PasswordResetOTP
+from .permissions import UserManagementPermission
 from .serializers import (
     LoginSerializer, UserSerializer, LogoutSerializer,
     RoleSerializer, MenuSerializer, RolePermissionSerializer,
@@ -73,7 +74,7 @@ class LogoutView(APIView):
 #===================User Model API's===============================#
 class UserCRUD(APIView):
     authentication_classes = [JWTAuthentication]
-    permission_classes = [AllowAny] 
+    permission_classes = [UserManagementPermission]
 
     def _invalidate_cache(self):
         cache.clear()
@@ -150,7 +151,7 @@ class UserCRUD(APIView):
 
 class UserAdditional(ListAPIView):
     authentication_classes = [JWTAuthentication]
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
     queryset = User.objects.all().order_by('-id')
     serializer_class = UserSerializer
     pagination_class = StandardResultsSetPagination
@@ -189,7 +190,7 @@ class UserAdditional(ListAPIView):
 
 class UserSearch(ListAPIView): 
     authentication_classes = [JWTAuthentication]
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
     queryset = User.objects.all().order_by('-id')
     serializer_class = UserSerializer
 
@@ -205,7 +206,7 @@ class UserSearch(ListAPIView):
             cached_data = cache.get(cache_key)
             if cached_data: return HttpResponse(cached_data, content_type='application/json', status=status.HTTP_200_OK)
 
-            module = list(User.objects.filter(Q(password__icontains=search) | Q(username__icontains=search) | Q(first_name__icontains=search)).order_by('-id')[:1000])
+            module = list(User.objects.filter(Q(username__icontains=search) | Q(first_name__icontains=search)).order_by('-id')[:1000])
             serialize = UserSerializer(module, many=True)
             output = JSONRenderer().render(serialize.data)
             cache.set(cache_key, output, 60)
@@ -216,7 +217,7 @@ class UserSearch(ListAPIView):
 
 class UserFilter(ListAPIView): 
     authentication_classes = [JWTAuthentication]
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
     queryset = User.objects.all().order_by('-id')
     serializer_class = UserSerializer
     

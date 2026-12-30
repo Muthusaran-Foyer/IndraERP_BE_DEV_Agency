@@ -303,7 +303,7 @@ class TblMasterOrderHistory(models.Model):
 class TblOrderDetailsHistory(models.Model):
     history_header = models.ForeignKey(TblMasterOrderHistory, on_delete=models.CASCADE, related_name='lines', db_column='HistoryHeader_ID')
     agen_trad_po = models.CharField(db_column='AGEN_TRAD_PO', max_length=50, null=True, blank=True)
-    category_id = models.ForeignKey('configapp.TblProductgroup', on_delete=models.SET_NULL, null=True, db_column='CATEGORY_ID', related_name='+')
+    category_id = models.ForeignKey('configapp.TblProductCategory', on_delete=models.SET_NULL, null=True, db_column='CATEGORY_ID', related_name='+')
     product_id = models.ForeignKey('configapp.TblProductMaster', on_delete=models.SET_NULL, null=True, db_column='PRODUCT_ID', related_name='+')
     uom = models.TextField(db_column='UOM', null=True, blank=True)
     quantity = models.DecimalField(db_column='QUANTITY', max_digits=18, decimal_places=2, null=True, blank=True)

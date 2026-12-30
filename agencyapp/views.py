@@ -2285,7 +2285,7 @@ class TblMasterOrderExport(APIView):
                 fallback_appr = "APPROVED" if (header and header.so_approval == 1) else ("REJECTED" if (header and header.so_approval == 2) else None)
                 appr_text = resolve_approval_label(header, fallback=fallback_appr)
 
-                category_name = detail.category_id.pg_name if detail.category_id else ""
+                category_name = (getattr(detail.category_id, 'cat_name', None) or getattr(detail.category_id, 'pg_name', None) or "") if detail.category_id else ""
                 product_code = detail.product_id.p_code if detail.product_id else ""
                 product_name = detail.product_id.p_name if detail.product_id else ""
                 uom_name = resolve_uom_name(detail=detail, product=detail.product_id)

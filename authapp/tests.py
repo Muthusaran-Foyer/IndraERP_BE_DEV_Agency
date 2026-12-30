@@ -245,6 +245,8 @@ class AuthAPITests(APITestCase):
         self.assertEqual(menu.code, "MNU-0001")
 
     def test_user_long_user_code_validation(self):
+        self.user.is_staff = True
+        self.user.save()
         self.client.force_authenticate(user=self.user)
         url_user = reverse('user_crud')
         data = {
@@ -335,3 +337,36 @@ class CustomRBACSystemTests(APITestCase):
         response = self.client.post(url_assign, data, format='json')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(PermissionService.has_permission(self.user, "sales.targets.view"))
+
+
+class UserApiAccessTests(APITestCase):
+    def setUp(self):
+        self.url = reverse('user_crud')
+        self.user = User.objects.create_user(username='plain', password='x-Pass-123')
+        self.other = User.objects.create_user(username='other', password='x-Pass-123')
+        self.staff = User.objects.create_user(username='staffer', password='x-Pass-123', is_staff=True)
+        self.root = User.objects.create_superuser(username='root', password='x-Pass-123', email='r@example.com')
+
+    def patch_as(self, actor, **data):
+        self.client.force_authenticate(user=actor)
+        return self.client.patch(self.url, data, format='json').status_code
+
+    def test_anonymous_is_refused(self):
+        for name in ('user_crud', 'user_additional', 'user_search', 'user_filter'):
+            self.assertEqual(self.client.get(reverse(name)).status_code, 401, name)
+        self.assertEqual(self.client.post(self.url, {'username': 'a', 'password': 'b'}).status_code, 401)
+        self.assertEqual(self.client.delete(f'{self.url}?id={self.other.pk}').status_code, 401)
+
+    def test_plain_user_limits(self):
+        self.assertEqual(self.patch_as(self.user, id=self.user.pk, user_theme='blue'), 200)
+        self.assertEqual(self.patch_as(self.user, id=self.other.pk, user_theme='blue'), 403)
+        self.assertEqual(self.patch_as(self.user, id=self.user.pk, is_staff=True), 403)
+        self.assertEqual(self.patch_as(self.user, id=self.user.pk, username='Admin'), 403)
+        self.assertEqual(self.client.delete(f'{self.url}?id={self.other.pk}').status_code, 403)
+        self.assertEqual(self.client.get(self.url).status_code, 200)
+
+    def test_admin_limits(self):
+        self.assertEqual(self.patch_as(self.staff, id=self.other.pk, designation='Lead'), 200)
+        self.assertEqual(self.patch_as(self.staff, id=self.staff.pk, is_superuser=True), 403)
+        self.assertEqual(self.patch_as(self.staff, id=self.root.pk, password='new-Pass-123'), 403)
+        self.assertEqual(self.patch_as(self.root, id=self.other.pk, is_superuser=True), 200)
